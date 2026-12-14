@@ -1976,15 +1976,18 @@ struct Layout {
 
 /// The box in units: its size, the list (its left and right, the first row's top, a row's
 /// height), the buttons under it, and the description beside it.
-const BOX_W: f32 = 1180.0;
-const BOX_H: f32 = 700.0;
+// AHMAD: a tall panel against the screen's edge (design C), the game showing beside it.
+const BOX_W: f32 = 560.0;
+const BOX_H: f32 = 880.0;
 const LIST_LEFT: f32 = 24.0;
-const LIST_RIGHT: f32 = 760.0;
-const LIST_TOP: f32 = 136.0;
+const LIST_RIGHT: f32 = 536.0;
+const LIST_TOP: f32 = 184.0;
 const ROW_H: f32 = 44.0;
-const BUTTONS_TOP: f32 = 548.0;
-const BUTTON_H: f32 = 36.0;
-const ABOUT_LEFT: f32 = 800.0;
+const BUTTONS_TOP: f32 = 744.0;
+const BUTTON_H: f32 = 38.0;
+const ABOUT_LEFT: f32 = 24.0;
+/// Where the description under the list starts.
+const ABOUT_TOP: f32 = 592.0;
 /// The tabs: one for each page of the PAGE row, in its order.
 const TABS: [&str; 10] = [
     "menu.tab.picture",
@@ -2018,7 +2021,8 @@ impl Layout {
     /// as the picture holds. Its left, its top, and the size shown.
     fn placed(&self, (width, height): (u32, u32)) -> (u32, u32, u32, u32) {
         let (w, h) = (self.width.min(width), self.height.min(height));
-        ((width - w) / 2, (height - h) / 2, w, h)
+        // AHMAD: against the right edge (the reading side in Arabic), in the middle top to bottom.
+        (width - w, (height - h) / 2, w, h)
     }
 
     /// The frame-rate line's box in the corner while the menu is closed: its room for the
@@ -2440,64 +2444,63 @@ fn render_hits(view: &View, layout: &Layout) -> Option<(Canvas, Hits)> {
     let font = |size: f32, bold: bool| Face::ui(((size * k).round() as u32).max(8), bold);
     let rect = |x0: f32, y0: f32, x1: f32, y1: f32| [p(x0).round().max(0.0) as u32, p(y0).round().max(0.0) as u32, p(x1).round() as u32, p(y1).round() as u32];
     let (w, h) = (BOX_W, BOX_H);
+    let _ = h;
     let hair = p(1.0).max(1.0);
 
-    // The ground: dark, a little more violet to the right, a frame and the gradient on top.
+    // The ground: one dark colour, a frame, a pink line on top.
     c.clear(theme::BG);
-    c.shade((0.0, 0.0, p(w), p(h)), theme::BG, theme::ROW_HI, 1.0, 1.0);
     c.stroke_border(border(layout.pct), layout.height, theme::BORDER);
-    c.shade((0.0, 0.0, p(w), p(4.0)), theme::PINK, theme::CYAN, 1.0, 1.0);
+    c.shade((0.0, 0.0, p(w), p(4.0)), theme::PINK, theme::PINK, 1.0, 1.0);
 
-    // The title, and how the box closes.
-    c.text_mid(px(36.0), px(44.0), &nice(view.title), font(32.0, true), theme::TEXT, false);
-    c.text_mid(px(w - 36.0), px(44.0), &sentence(view.hint), font(15.0, false), theme::MUTED, true);
+    // The header: the round A, the title, and how the panel closes.
+    c.round_rect((p(24.0), p(26.0), p(68.0), p(70.0)), p(22.0), theme::PINK, theme::PINK, 1.0, None);
+    let logo = font(24.0, true);
+    let lw = c.text_size("A", logo).0;
+    c.text_mid(px(46.0) - lw / 2, px(48.0), "A", logo, theme::BG, false);
+    c.text_mid(px(84.0), px(40.0), "AHMAD", font(26.0, true), theme::TEXT, false);
+    c.text_mid(px(84.0), px(66.0), &nice(view.title), font(14.0, false), theme::MUTED, false);
 
-    // The tabs, or the list's help line.
-    let (tab_top, tab_bottom) = (78.0, 112.0);
-    let tab_mid = px((tab_top + tab_bottom) / 2.0);
+    // The tabs: two rows of five, the one picked underlined in pink; Q and E in the header.
     if let Some((tab, focused)) = view.tabs {
         let n = TABS.len();
         let small = font(13.0, true);
-        for (box_at, (x0, key, to)) in [(30.0, "Q", (tab + n - 1) % n), (w - 60.0, "E", (tab + 1) % n)].into_iter().enumerate() {
+        for (box_at, (x0, key, to)) in [(w - 96.0, "Q", (tab + n - 1) % n), (w - 58.0, "E", (tab + 1) % n)].into_iter().enumerate() {
             let fill = if view.hover_tab == Some(box_at) { theme::TEXT } else { theme::LABEL };
-            c.round_rect((p(x0), p(tab_top + 6.0), p(x0 + 30.0), p(tab_bottom - 6.0)), p(5.0), fill, fill, 0.9, None);
+            c.round_rect((p(x0), p(34.0), p(x0 + 30.0), p(62.0)), p(5.0), fill, fill, 0.9, None);
             let kw = c.text_size(key, small).0;
-            c.text_mid(px(x0 + 15.0) - kw / 2, tab_mid, key, small, theme::BG, false);
-            hits.tabs.push((to, rect(x0, tab_top, x0 + 30.0, tab_bottom)));
+            c.text_mid(px(x0 + 15.0) - kw / 2, px(48.0), key, small, theme::BG, false);
+            hits.tabs.push((to, rect(x0, 34.0, x0 + 30.0, 62.0)));
         }
-        let (first, last) = (70.0, w - 70.0);
-        let each = (last - first) / n as f32;
-        let face = font(15.0, true);
+        let per = 5usize;
+        let each = (LIST_RIGHT - LIST_LEFT) / per as f32;
+        let face = font(14.0, true);
         for (i, name) in TABS.iter().map(|t| tr(t)).enumerate() {
-            let (x0, x1) = (first + i as f32 * each, first + (i + 1) as f32 * each);
-            let tw = c.text_size(name, face).0;
+            let (row, col) = (i / per, i % per);
+            let (x0, x1) = (LIST_LEFT + col as f32 * each, LIST_LEFT + (col + 1) as f32 * each);
+            let (y0, y1) = (92.0 + row as f32 * 40.0, 128.0 + row as f32 * 40.0);
+            let name = cut(&mut c, &name, face, px(each - 6.0));
+            let tw = c.text_size(&name, face).0;
             let centre = px((x0 + x1) / 2.0) - tw / 2;
+            let mid = px((y0 + y1) / 2.0);
+            let lit = view.hover_tab == Some(2 + i);
             if i == tab {
-                c.round_rect((p(x0 + 2.0), p(tab_top), p(x1 - 2.0), p(tab_bottom)), p(7.0), theme::PINK, theme::CYAN, 1.0, None);
+                c.shade((p(x0 + 2.0), p(y1 - 3.0), p(x1 - 2.0), p(y1)), theme::PINK, theme::PINK, 1.0, 1.0);
                 if focused {
-                    c.round_rect((p(x0 - 1.0), p(tab_top - 3.0), p(x1 + 1.0), p(tab_bottom + 3.0)), p(9.0), theme::TEXT, theme::TEXT, 1.0, Some(p(2.0)));
+                    c.round_rect((p(x0 + 1.0), p(y0), p(x1 - 1.0), p(y1)), p(6.0), theme::TEXT, theme::TEXT, 1.0, Some(p(1.5)));
                 }
-                c.text_mid(centre, tab_mid, name, face, theme::BG, false);
+                c.text_mid(centre, mid, &name, face, theme::PINK, false);
             } else {
-                // Under the mouse: a soft pill inside the dividers, and the name lit.
-                let lit = view.hover_tab == Some(2 + i);
-                if lit {
-                    c.round_rect((p(x0 + 8.0), p(tab_top + 5.0), p(x1 - 8.0), p(tab_bottom - 5.0)), p(6.0), theme::MUTED, theme::MUTED, 0.3, None);
-                }
-                c.text_mid(centre, tab_mid, name, face, if lit { theme::TEXT } else { theme::LABEL }, false);
-                if i + 1 < n && i + 1 != tab {
-                    c.shade((p(x1) - hair / 2.0, p(tab_top + 9.0), p(x1) + hair / 2.0, p(tab_bottom - 9.0)), theme::MUTED, theme::MUTED, 0.6, 0.6);
-                }
+                c.shade((p(x0 + 2.0), p(y1 - 2.0), p(x1 - 2.0), p(y1)), theme::DIVIDER, theme::DIVIDER, 1.0, 1.0);
+                c.text_mid(centre, mid, &name, face, if lit { theme::TEXT } else { theme::MUTED }, false);
             }
-            hits.tabs.push((i, rect(x0, tab_top, x1, tab_bottom)));
+            hits.tabs.push((i, rect(x0, y0, x1, y1)));
         }
     } else {
-        c.text_mid(px(36.0), tab_mid, &sentence(&view.help.replace("  ", ". ")), font(15.0, false), theme::MUTED, false);
+        c.text_mid(px(LIST_LEFT), px(120.0), &sentence(&view.help.replace("  ", ". ")), font(14.0, false), theme::MUTED, false);
     }
-    c.shade((p(LIST_LEFT), p(124.0), p(w - LIST_LEFT), p(124.0) + hair), theme::PINK, theme::CYAN, 0.8, 0.8);
 
     // The list.
-    let row_face = |picked: bool| font(19.0, picked);
+    let row_face = |picked: bool| font(17.0, picked);
     let mut slot = view.first_slot();
     if let Some(lead) = view.lead {
         c.text_mid(px(LIST_LEFT + 16.0), px(LIST_TOP + ROW_H / 2.0), &sentence(lead), row_face(false), theme::AMBER, false);
@@ -2520,7 +2523,7 @@ fn render_hits(view: &View, layout: &Layout) -> Option<(Canvas, Hits)> {
         let mid = px(top + ROW_H / 2.0);
         slot += 1;
         if picked {
-            c.shade((p(LIST_LEFT), p(top + 1.0), p(LIST_RIGHT), p(top + ROW_H - 1.0)), theme::PINK, theme::CYAN, 0.5, 0.06);
+            c.shade((p(LIST_LEFT), p(top + 1.0), p(LIST_RIGHT), p(top + ROW_H - 1.0)), theme::ROW_HI, theme::ROW_HI, 1.0, 1.0);
             c.shade((p(LIST_LEFT), p(top + 1.0), p(LIST_LEFT + 4.0), p(top + ROW_H - 1.0)), theme::PINK, theme::PINK, 1.0, 1.0);
         } else {
             c.shade((p(LIST_LEFT), p(top + ROW_H) - hair, p(LIST_RIGHT), p(top + ROW_H)), theme::BORDER, theme::BORDER, 0.9, 0.9);
@@ -2536,7 +2539,7 @@ fn render_hits(view: &View, layout: &Layout) -> Option<(Canvas, Hits)> {
                 let (x0, x1) = (right - 48.0, right);
                 let (t0, t1) = (top + ROW_H / 2.0 - 12.0, top + ROW_H / 2.0 + 12.0);
                 if *on {
-                    c.round_rect((p(x0), p(t0), p(x1), p(t1)), p(12.0), theme::PINK, theme::CYAN, 1.0, None);
+                    c.round_rect((p(x0), p(t0), p(x1), p(t1)), p(12.0), theme::PINK, theme::PINK, 1.0, None);
                     c.round_rect((p(x1 - 21.0), p(t0 + 3.0), p(x1 - 3.0), p(t1 - 3.0)), p(9.0), theme::TEXT, theme::TEXT, 1.0, None);
                 } else {
                     c.round_rect((p(x0), p(t0), p(x1), p(t1)), p(12.0), theme::MUTED, theme::MUTED, 0.2, None);
@@ -2556,12 +2559,12 @@ fn render_hits(view: &View, layout: &Layout) -> Option<(Canvas, Hits)> {
                     end -= c.text_mid(end, mid, &count, font(13.0, false), if picked { theme::LABEL } else { theme::MUTED }, true) + px(12.0);
                 }
                 let shown = nice(value);
-                let shown = cut(&mut c, &shown, face, px(330.0));
+                let shown = cut(&mut c, &shown, face, px(200.0));
                 end - c.text_mid(end, mid, &shown, face, *colour, true)
             }
             Row::Bind { value, .. } => {
                 let colour = if value == tr("menu.value.none") { theme::MUTED } else { theme::CYAN };
-                let shown = cut(&mut c, &nice(value), face, px(330.0));
+                let shown = cut(&mut c, &nice(value), face, px(200.0));
                 px(right) - c.text_mid(px(right), mid, &shown, face, colour, true)
             }
             Row::Line { .. } => px(right),
@@ -2578,8 +2581,8 @@ fn render_hits(view: &View, layout: &Layout) -> Option<(Canvas, Hits)> {
                 c.text_mid(label_x, mid, &name, face, ink, false);
             }
             Row::Line { text, colour, strong, .. } => {
-                let shown = cut(&mut c, text, font(19.0, *strong || picked), room);
-                c.text_mid(label_x, mid, &shown, font(19.0, *strong || picked), *colour, false);
+                let shown = cut(&mut c, text, font(17.0, *strong || picked), room);
+                c.text_mid(label_x, mid, &shown, font(17.0, *strong || picked), *colour, false);
             }
         }
         hits.rows.push((i, rect(LIST_LEFT, top, LIST_RIGHT, top + ROW_H), back));
@@ -2591,7 +2594,7 @@ fn render_hits(view: &View, layout: &Layout) -> Option<(Canvas, Hits)> {
         c.round_rect((p(LIST_RIGHT + 6.0), p(top), p(LIST_RIGHT + 9.0), p(top + height)), p(1.5), theme::BORDER, theme::BORDER, 1.0, None);
         let part = height * ROWS as f32 / total as f32;
         let at = top + height * first as f32 / total as f32;
-        c.round_rect((p(LIST_RIGHT + 5.0), p(at), p(LIST_RIGHT + 10.0), p(at + part)), p(2.5), theme::PINK, theme::CYAN, 1.0, None);
+        c.round_rect((p(LIST_RIGHT + 5.0), p(at), p(LIST_RIGHT + 10.0), p(at + part)), p(2.5), theme::PINK, theme::PINK, 1.0, None);
     }
 
     // The actions, as buttons under the list (a second line if they do not fit in one).
@@ -2607,7 +2610,7 @@ fn render_hits(view: &View, layout: &Layout) -> Option<(Canvas, Hits)> {
         let (x0, x1, y0, y1) = (x, x + bw, y, y + BUTTON_H);
         let mid = px(y + BUTTON_H / 2.0);
         if view.picked == Some(i) {
-            c.round_rect((p(x0), p(y0), p(x1), p(y1)), p(BUTTON_H / 2.0), theme::PINK, theme::CYAN, 1.0, None);
+            c.round_rect((p(x0), p(y0), p(x1), p(y1)), p(BUTTON_H / 2.0), theme::PINK, theme::PINK, 1.0, None);
             c.text_mid(px(x0 + 16.0), mid, &shown, face, theme::BG, false);
         } else {
             c.round_rect((p(x0), p(y0), p(x1), p(y1)), p(BUTTON_H / 2.0), *colour, *colour, 0.9, Some(p(1.5)));
@@ -2626,12 +2629,13 @@ fn render_hits(view: &View, layout: &Layout) -> Option<(Canvas, Hits)> {
         Some(Row::Line { text, .. }) => (sentence(text), None, None),
         None => (nice(view.title), None, None),
     };
-    let right = px(w - 36.0);
-    let left = px(ABOUT_LEFT);
-    let head = font(23.0, true);
-    let mut top = px(140.0);
+    let right = px(LIST_RIGHT - 14.0);
+    let left = px(ABOUT_LEFT + 14.0);
+    let head = font(17.0, true);
+    c.round_rect((p(LIST_LEFT), p(ABOUT_TOP), p(LIST_RIGHT), p(BUTTONS_TOP - 14.0)), p(10.0), theme::GRAPH_BG, theme::GRAPH_BG, 1.0, None);
+    let mut top = px(ABOUT_TOP + 10.0);
     // The description stops above the buttons.
-    let floor = px(BUTTONS_TOP - 8.0);
+    let floor = px(BUTTONS_TOP - 22.0);
     let lines = wrapped(&mut c, &heading, head, right - left);
     for n in 0..lines.len() {
         let Some(line) = about_line(&mut c, &lines, n, head, right - left, (top, floor), 0) else {
@@ -2644,9 +2648,9 @@ fn render_hits(view: &View, layout: &Layout) -> Option<(Canvas, Hits)> {
         hits.about_bottom = hits.about_bottom.max(top as u32);
     }
     top += px(8.0);
-    c.shade((left as f32, top as f32, right as f32, top as f32 + hair), theme::PINK, theme::CYAN, 0.9, 0.9);
+    c.shade((left as f32, top as f32, right as f32, top as f32 + hair), theme::PINK, theme::PINK, 0.9, 0.9);
     top += px(14.0);
-    let body = font(17.0, false);
+    let body = font(14.0, false);
     let about = view.about.iter().filter(|l| !l.is_empty()).map(|l| menu_text(l)).collect::<Vec<_>>().join(" ");
     let lines = wrapped(&mut c, &sentence(&about), body, right - left);
     for n in 0..lines.len() {
@@ -2702,7 +2706,7 @@ fn render_hits(view: &View, layout: &Layout) -> Option<(Canvas, Hits)> {
         let fit = (((floor - top) / step.max(1)).max(0) as usize).min(values.len());
         let first = values.iter().position(|(_, current)| *current).unwrap_or(0).saturating_sub(fit / 2).min(values.len() - fit);
         for (n, (value, current)) in values[first..first + fit].iter().enumerate() {
-            let face = if *current { font(17.0, true) } else { body };
+            let face = if *current { font(14.0, true) } else { body };
             let lh = c.text_size(value, face).1;
             let line = top + n as i32 * step;
             if *current {
@@ -2716,15 +2720,12 @@ fn render_hits(view: &View, layout: &Layout) -> Option<(Canvas, Hits)> {
 
     // The note, and where this build comes from.
     let foot = font(14.0, false);
-    c.shade((p(LIST_LEFT), p(652.0), p(w - LIST_LEFT), p(652.0) + hair), theme::BORDER, theme::BORDER, 1.0, 1.0);
+    c.shade((p(LIST_LEFT), p(838.0), p(w - LIST_LEFT), p(838.0) + hair), theme::BORDER, theme::BORDER, 1.0, 1.0);
     let link = REPO.to_ascii_lowercase();
-    let link_w = c.text_mid(px(w - 36.0), px(674.0), &link, foot, theme::MUTED, true);
-    // The build, as the F3 panel names it, left of the link: what a report should say.
-    let build = format!("ahmad {}", crate::start_notice::BUILD);
-    let link_w = link_w + px(18.0) + c.text_mid(px(w - 36.0) - link_w - px(18.0), px(674.0), &build, foot, theme::LABEL, true);
+    let link_w = c.text_mid(px(w - 24.0), px(858.0), &link, font(12.0, false), theme::MUTED, true);
     let note = sentence(&view.note);
-    let note = cut(&mut c, &note, foot, px(w - 72.0) - link_w - px(24.0));
-    c.text_mid(px(36.0), px(674.0), &note, foot, theme::AMBER, false);
+    let note = cut(&mut c, &note, foot, px(w - 48.0) - link_w - px(16.0));
+    c.text_mid(px(24.0), px(858.0), &note, foot, theme::AMBER, false);
     Some((c, hits))
 }
 
@@ -2743,7 +2744,7 @@ fn render_pill(text: &str, layout: &Layout) -> Option<(Canvas, (u32, u32))> {
     c.fill_rect(0, 0, width, height, theme::BORDER);
     let line = border(layout.pct);
     c.fill_rect(line, line, width - line, height - line, theme::BG);
-    c.top_gradient_bar(width, bar, theme::PINK, theme::CYAN);
+    c.top_gradient_bar(width, bar, theme::PINK, theme::PINK);
     let text = c.fitted(text, face, (width - 2 * pad) as i32);
     c.text(pad as i32, (bar + s(5, lp)) as i32, text, face, theme::CYAN, shadow(layout.pct));
     Some((c, (width, height)))
