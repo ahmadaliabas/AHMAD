@@ -1,0 +1,245 @@
+# Troubleshooting
+
+The questions asked most often in the issues, with the answers given there.
+Before opening a new issue, update to the
+[latest release](https://git.gtahub.st/TrustNo1/AHMAD/releases/latest)
+and look for your error below. Many crashes reported on older releases are
+already fixed.
+
+## Before you report a problem
+
+Attach **both** logs from the run that went wrong. Without them we can only
+guess. Paste `%LOCALAPPDATA%` into the address bar of File Explorer to get
+there.
+
+- **The play log**, in `%LOCALAPPDATA%\ahmad\logs\`: the newest
+  `ahmad-play-<date>-<time>-<number>.log`. The window shows its path
+  on the `Log: ...` line at the start.
+- **The crash log**: `%LOCALAPPDATA%\AHMAD\data\<title id>\crashes.log`, and
+  the newest `ahmad-<date>-<time>-<number>.crash.log` in
+  `%LOCALAPPDATA%\AHMAD\data\<title id>\temp\` if there is one from that run.
+
+Also say:
+
+- which release you used (or which commit, if you built it yourself);
+- your GPU, driver version, RAM, and Windows version (10 or 11, and its build);
+- when it happens: right at the start, at the menu, while loading, or in play
+  (and where).
+
+Attach the log files themselves: a screenshot of the last lines is not enough.
+Never attach anything from the game's folder.
+
+If your crash is already reported (same error, or the same `+0x...` address
+in `crashes.log`), add your logs to that issue rather than opening a new one.
+
+## Crashes at start
+
+### `0x887E0003`, "The D3D12 SDK version configuration of the host exe is invalid"
+
+Often seen with `D3D12SerializeVersionedRootSignature` in the log. Windows
+refused to start Direct3D 12 because `ahmad.exe` asked for a version of
+Microsoft's Direct3D 12 runtime that was not there.
+
+- **Update to v2026.11.27.6 or later.** Earlier releases always asked for
+  version 1.614 (the fixes in .4 and .5 did not take effect). From .6 on, the
+  exe asks for the version that is actually there: that of the `D3D12` folder
+  beside it, or Windows' own.
+- A `D3D12` folder from another guide (1.618, 1.620) is fine with
+  .6 or later.
+
+### Crash at `+0xb5a5f8` on Windows 10
+
+Windows 10's own Direct3D 12 stops at shader model 6.5 and refuses some of
+the game's shaders, which need 6.6. `ahmad.exe` uses Microsoft's newer
+runtime (the D3D12 Agility SDK, `D3D12Core.dll`, about 22 MB from nuget.org)
+in a `D3D12` folder beside it.
+
+- With v2026.11.27.6 or later, the first start on Windows 10 offers to fetch
+  it.
+- To fetch it by hand, open a command prompt in the folder with `ahmad.exe`
+  (type `cmd` in File Explorer's address bar there) and run
+  `ahmad.exe get-d3d12`.
+
+Windows 11 uses its own runtime and needs nothing.
+
+### "Failed to allocate upload buffer" right after the loading screen
+
+The full line is `D3D12 XDXR Error: Failed to allocate upload buffer`. Fixed
+in v2026.11.27.4: the exe now reserves the memory range the game's ray
+tracing needs as soon as it starts. Update to the latest release.
+
+### `0x887A0005`, "device removed", on an NVIDIA card
+
+The log shows `0x887A0005` (or `0x887A0006`) and the game closes, often in the
+first minutes after the loading screen. NVIDIA's driver keeps the compiled
+code of every pipeline in a shader heap of 512 MiB by default, and with ray
+tracing the game fills it once about 2,100 to 2,700 pipelines are made. The
+device is then lost with no page fault and empty breadcrumbs (issues #4 and
+#100). The port source's troubleshooting guide names the same cause.
+
+- Open PowerShell **as administrator**, in the folder with `ahmad.exe`, and run
+  `ahmad.exe nv-profile --mb 2048`. Use `--mb 1024` on an 8 GB card.
+- `ahmad.exe nv-profile --status` shows what the driver applies now (no
+  administrator needed). `ahmad.exe nv-profile --remove` deletes the profile
+  again. If the exe is renamed, add `--exe <name>`.
+- The port source's guide also asks for Resizable BAR in the BIOS and Windows
+  **Hardware-accelerated GPU scheduling** on. Neither is something AHMAD
+  has measured against this error.
+- If it still happens with the heap set, say so in the issue and attach the
+  play log: the log line `no breadcrumbs` only means the driver's device-removed
+  data was off, and the `0x887A0005` after it is the reason.
+
+### The game runs on the wrong card (laptop, or a CPU with graphics)
+
+On a laptop, or a PC with both an integrated and a dedicated card, Windows may
+run the game on the integrated one, which has too little memory and fails in
+odd places (the port source's guide saw `WaterTarget: no host copy of the texture` from
+it; AHMAD has no such message). AHMAD chooses the card your monitor is plugged into; to choose
+another, set `AHMAD_ADAPTER` (see the README). The `adapter` field on the
+`host device on the card` line of the play log says which card it chose. In
+Windows' **Settings > System > Display > Graphics** you can also set
+`ahmad.exe` to **High performance**.
+
+### GTX 10 or GTX 16 series card
+
+The log shows `mesh shader support mesh=false`, or a bindless compute shader
+refused with `E_INVALIDARG`. These cards can't run the game: it draws with mesh
+shaders and bindless resources that they lack. No setting changes that. An RTX
+20 series card or newer is needed.
+
+### AMD and Intel Arc cards
+
+This fork is built and tested on NVIDIA cards only. On AMD and Intel GPUs it
+may crash where an NVIDIA card doesn't, often inside the GPU driver. Reports
+with logs are still welcome.
+
+### The game closes after about 20 seconds on the first start
+
+That is on purpose. The first start of each new version runs the game for
+about 20 seconds to warm up, says so at the top of the picture, and restarts
+it. If it closes and doesn't come back, start `ahmad.exe` again by hand: the
+second start goes straight in.
+
+### Microsoft Defender reports `ahmad.exe` as a trojan
+
+A false positive: `ahmad.exe` isn't signed, and it loads and patches the
+game's exe in memory, which looks like what malware does. To be sure your copy
+is the released one, compare its SHA-256 with the one listed on the release
+page:
+
+```
+certutil -hashfile ahmad.exe SHA256
+```
+
+You can also build it yourself from the source (see the [README](../README.md)).
+
+## Controls
+
+### The game doesn't react to the mouse
+
+Press **F1**, set **MOUSE CAPTURE** to **ON**, then save. The game gets the
+mouse after that.
+
+### The controller doesn't work
+
+The game reads Xbox-style (XInput) controllers. A PlayStation or other
+controller needs Steam Input or DS4Windows to show up as one. If an Xbox
+controller doesn't work, open an issue with the play log.
+
+### Stuck at the account picker
+
+Press **Enter** on the keyboard (or **A** on an Xbox controller). It picks the
+offline local user, and the game carries on. To have it pressed for you at
+every start, set `AHMAD_SKIP_START=1` (a line in `ahmad-settings.txt`).
+
+## DLSS and frame generation
+
+### Frame generation doesn't turn on
+
+- **On an RTX 40 or 50:** DLSS frame generation needs Windows' **Hardware-accelerated
+  GPU scheduling**. The log then says
+  `DLSS Frame Generation is not supported here: OS hardware scheduling disabled`.
+  Turn it on in Settings > System > Display > Graphics > Change default
+  graphics settings, then restart the PC.
+- **On an RTX 20 or 30:** NVIDIA doesn't offer DLSS frame generation on these
+  cards, so AMD FSR 3 frame generation (2x at most) is used instead. It needs
+  AMD's FidelityFX files: run `ahmad.exe get-fsr`.
+- Frames are only generated while the game's window has the focus, and about
+  a second passes after a change before they come.
+
+### I pressed N when asked to download NVIDIA's or AMD's files
+
+`ahmad.exe` remembers the answer and doesn't ask again. To get the files:
+
+- run `ahmad.exe get-dlss` (NVIDIA's DLSS and frame generation files) or
+  `ahmad.exe get-fsr` (AMD's FSR 3 files) from a command prompt in the
+  folder with `ahmad.exe`;
+- or delete the `declined` file in `%LOCALAPPDATA%\ahmad\nvidia-sdk\` or
+  `%LOCALAPPDATA%\ahmad\amd-fidelityfx\`, and start again to be asked once
+  more.
+
+### `NGX evaluate feature failed 0xbad00005`
+
+When this repeats every frame, DLSS is refusing its inputs. Update the NVIDIA
+driver and try the latest release. Say in the issue whether the problem is
+still there with DLSS off (F1 menu).
+
+## Picture and speed
+
+### "1440p output error"
+
+The 1440p setting patches the game for a 1440p output. It only works with the
+unmodified retail `game_scarlett_master.exe`. Copying a file
+doesn't change it, but a modified exe does not match. Use the original exe
+from your own copy of the game.
+
+### Black areas, freezes or low-resolution textures on an 8 GB card
+
+The log shows textures over the card's budget. Try the Series S profile (F1,
+**CONSOLE**, **SERIES S (FASTER)**) and DLSS. Without NVIDIA's files (see
+`ahmad.exe get-dlss` above), the game renders at full resolution with no
+upscaling.
+
+### Faces or objects missing on the first loads
+
+These are shaders not built yet. They appear once the shader cache has them.
+To build them up front, choose **PRELOAD SHADERS** in the F1 menu (it
+restarts the game).
+
+### Wrong lighting, neon-green or wrong colours, HUD size
+
+These are known, and rendering is what's being worked on. No setting fixes
+them yet. Watch the release notes.
+
+### Memory grows during play and the frame rate drops
+
+Fixed in v2026.11.27.4 (PR #58). Update to the latest release.
+
+### C: drive full
+
+Set `AHMAD_HOME` to another folder once, in a command prompt:
+
+```
+setx AHMAD_HOME D:\ahmad
+```
+
+Then start `ahmad.exe` from a new window. Settings, saves, caches, logs and
+downloads go to that folder instead of `%LOCALAPPDATA%\ahmad`. To keep what
+you have, move that folder's contents there first.
+
+## Lines in the log that are normal
+
+- `HTTP connection blocked destination=submit.backtrace.io:443`: the game's
+  crash reporter is kept offline on purpose. It isn't a cause of crashes.
+- `first-chance` exceptions: the game may catch and recover from them. The
+  last lines of the log show what actually stopped the run.
+- A couple of hundred shaders the translator doesn't handle yet, listed during
+  the preload: the preload still finishes, and the game runs without them.
+- `slot=0x1c8` "pipeline creation method not implemented": seen in runs that
+  work fine too.
+
+## Not supported
+
+- **Linux** (Wine or Proton): not supported, and not planned for this fork
+  right now.
+- **GTX 10 and 16 series cards**: see above.
