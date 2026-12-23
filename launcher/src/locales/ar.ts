@@ -1,4 +1,6 @@
 export default {
+  "Contact and support": "للتواصل والدعم",
+  "Ahmad on Telegram": "أحمد على تليجرام",
   "{0} saves": "{0} حفظات",
   "Ahmad edition": "نسخة أحمد",
   "Current game": "اللعبة الحالية",

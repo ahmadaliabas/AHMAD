@@ -111,6 +111,24 @@ header.top .nv[aria-selected='true']::after {
   color: var(--hero-ink);
   animation: hero-in 0.7s 0.05s var(--ease-out) both;
 }
+/* Contact and support, on the photo by the jacket's collar. */
+.hero-tg {
+  position: absolute; left: 13%; bottom: 20%; z-index: 2;
+  display: inline-flex; align-items: center; gap: 10px; padding: 6px 8px 6px 14px;
+  border: 1px solid rgb(255 255 255 / 22%); border-radius: 30px;
+  background: rgb(10 10 10 / 55%); backdrop-filter: blur(10px); color: #ffffff;
+  font-family: var(--font-sans); cursor: pointer; text-align: start;
+  transition: background 0.15s ease, transform 0.18s var(--ease-out);
+}
+.hero-tg:hover { background: rgb(34 158 217 / 55%); }
+.hero-tg:active { transform: scale(0.97); }
+.hero-tg:focus-visible { outline: 2px solid #ffffff; outline-offset: 3px; }
+.hero-tg img { width: 38px; height: 38px; border-radius: 19px; object-fit: cover; border: 2px solid #229ed9; }
+.hero-tg-text { display: flex; flex-direction: column; line-height: 1.25; }
+.hero-tg-text b { font-size: 15px; font-weight: 600; }
+.hero-tg-text small { font-size: 12px; color: #bfe6f7; }
+.hero-tg svg { color: #ffffff; background: #229ed9; border-radius: 50%; padding: 7px; box-sizing: content-box; }
+:root[dir='ltr'] .hero-tg { left: auto; right: 13%; }
 .hero-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 10px; font-size: 16px; color: #d0d0d0; }
 .hero-facts .fact-ok { color: var(--ok-ink); font-weight: 600; }
 .hero-facts .fact-box { border: 1px solid #8c8c8c; padding: 0 6px; line-height: 1.5; font-size: 14px; }

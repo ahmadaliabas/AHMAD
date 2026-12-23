@@ -759,9 +759,10 @@ async fn install_update(
 /// Community links the launcher may open. Only these fixed URLs are accepted.
 const COMMUNITY_LINKS: &[(&str, &str)] = &[
     ("sdk-license", "https://learn.microsoft.com/legal/windows-sdk/license"),
-    ("releases", "https://github.com/skuza-oss/ahmad/releases"),
+    ("releases", "https://github.com/ahmadaliabas/AHMAD/releases"),
+    ("telegram", "https://t.me/ahmad1996p"),
     ("report-issue", diagnostics::ISSUE_URL),
-    ("website", "https://ahmad.build/"),
+    ("website", "https://github.com/ahmadaliabas/AHMAD"),
     ("fluxer", "https://fluxer.gg/KWtkSeP9"),
     ("kofi", "https://ko-fi.com/skuza"),
     ("larpcity-releases", "https://github.com/larpcity/larp/releases"),
