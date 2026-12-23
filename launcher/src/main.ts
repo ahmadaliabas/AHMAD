@@ -113,6 +113,8 @@ import '@fontsource/cairo/arabic-400.css'
 import '@fontsource/cairo/arabic-700.css'
 import '@fontsource/cairo/arabic-900.css'
 import './ahmad.css'
+import { installInterfaceSounds } from './ahmad-sound'
+installInterfaceSounds()
 import { showRow, stepRow } from './pages/settings/selector'
 
 function wireEvents(): void {
