@@ -20,8 +20,9 @@ use windows::Win32::System::Threading::{CreateEventW, INFINITE, WaitForSingleObj
 use windows::Win32::UI::WindowsAndMessaging::*;
 use windows::core::{Interface, PCWSTR, w};
 
-/// The game window's title: the owner's name, then his Telegram link.
-const AHMAD_CAPTION: &str = "أحمد";
+/// The game window's title: the owner's name, then his Telegram link. Latin only:
+/// the title's window is ANSI, so Arabic would show as question marks.
+const AHMAD_CAPTION: &str = "AHMAD";
 const AHMAD_TELEGRAM: &str = "t.me/ahmad1996p";
 
 use crate::askwhy::{Ask, Who};
