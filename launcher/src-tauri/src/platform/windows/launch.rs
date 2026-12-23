@@ -25,7 +25,7 @@ impl LaunchContext {
         Ok(Self)
     }
     pub(crate) fn child(&self, c: &Config, root: &Path, _: Kind) -> Command {
-        let mut cmd = command(&c.paths.larp_exe);
+        let mut cmd = command(crate::arabic::core_for(&c.paths.game_dir, &c.paths.larp_exe));
         cmd.current_dir(root);
         for (key, _) in std::env::vars_os() {
             if crate::process::is_managed_larp_env(&key.to_string_lossy().to_ascii_uppercase()) {
