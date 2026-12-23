@@ -38,6 +38,7 @@ fn main() {
         println!("cargo:rustc-link-arg-bins=/EXPORT:D3D12SDKPath,DATA");
     }
     replacements();
+    icon();
     build_id();
 }
 
@@ -248,4 +249,50 @@ fn replacements() {
     compile_pending(jobs, &mut failed);
     assert!(failed.is_empty(), "replacement shaders:\n{}", failed.join("\n"));
     stage_replacements(&out, &built);
+}
+
+/// ahmad.exe carries the owner's photo as icon 1 (`res/ahmad.ico`), which
+/// Explorer, the taskbar and the game window's title bar show. A machine
+/// without the Windows Kits' rc builds without it.
+fn icon() {
+    println!("cargo:rerun-if-changed=res/ahmad.ico");
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows")
+        || std::env::var("CARGO_CFG_TARGET_ENV").as_deref() != Ok("msvc")
+    {
+        return;
+    }
+    let rc = rc();
+    let out = PathBuf::from(std::env::var_os("OUT_DIR").expect("OUT_DIR"));
+    let manifest = PathBuf::from(std::env::var_os("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR"));
+    let ico = manifest.join("res").join("ahmad.ico");
+    let script = out.join("ahmad.rc");
+    let res = out.join("ahmad.res");
+    let line = format!("1 ICON \"{}\"\n", ico.display().to_string().replace('\\', "\\\\"));
+    if std::fs::write(&script, line).is_err() {
+        return;
+    }
+    let ran = Command::new(&rc).arg("/nologo").arg("/fo").arg(&res).arg(&script).status();
+    match ran {
+        Ok(status) if status.success() => println!("cargo:rustc-link-arg-bins={}", res.display()),
+        _ => println!("cargo:warning=rc ({}) did not build the icon; ahmad.exe keeps the default", rc.display()),
+    }
+}
+
+fn rc() -> PathBuf {
+    #[cfg(windows)]
+    {
+        let kits = Path::new(r"C:\Program Files (x86)\Windows Kits\10\bin");
+        let mut found: Vec<PathBuf> = std::fs::read_dir(kits)
+            .into_iter()
+            .flatten()
+            .flatten()
+            .map(|version| version.path().join("x64").join("rc.exe"))
+            .filter(|exe| exe.is_file())
+            .collect();
+        found.sort();
+        if let Some(newest) = found.pop() {
+            return newest;
+        }
+    }
+    "rc".into()
 }

@@ -1,4 +1,5 @@
 import { graphicsPresets, matchesPreset } from './graphics-presets'
+import { syncHomePlay } from './pages/home'
 import { gameFileWarning, graphicsSummary } from './pages/play'
 import { icons, pathsReady } from './controls'
 import { firstRunPlayHint, firstRunReady } from './pages/first-run'
@@ -115,6 +116,7 @@ function updateActionbar(): void {
   more.hidden = active
   more.disabled = blocked
   more.classList.toggle('primary', !main.disabled)
+  syncHomePlay(main)
   if (active) el('launch-menu')?.hidePopover()
   const now = el('launch-now')
   if (now) now.textContent = joining ? t('Play now') : shadersReady() ? t('Play') : t('Play now (may stutter)')

@@ -20,6 +20,10 @@ use windows::Win32::System::Threading::{CreateEventW, INFINITE, WaitForSingleObj
 use windows::Win32::UI::WindowsAndMessaging::*;
 use windows::core::{Interface, PCWSTR, w};
 
+/// The game window's title: the owner's name, then his Telegram link.
+const AHMAD_CAPTION: &str = "أحمد";
+const AHMAD_TELEGRAM: &str = "t.me/ahmad1996p";
+
 use crate::askwhy::{Ask, Who};
 use crate::heapfeed::heap_scatter_enabled as heap_scatter_on;
 use crate::hostmem::Pool;
@@ -22848,17 +22852,29 @@ impl Meter {
                 }
             }
         }
-        if self.caption.is_none() {
-            // The window's own text, read without a message.
-            let mut buffer = vec![0u16; 512];
-            // SAFETY: a window handle and a buffer of that length.
-            let n = unsafe { InternalGetWindowText(hwnd, &mut buffer) };
-            buffer.truncate(n.max(0) as usize);
-            self.caption = Some(buffer);
+        // AHMAD's title bar: the owner's name and Telegram, never the title's own
+        // caption (which carries its build date); the numbers live in F9.
+        let _ = (fps, ms, draws);
+        let first = self.caption.is_none();
+        self.caption = Some(Vec::new());
+        if first {
+            // The owner's photo, from ahmad.exe's own icon resource (`apps/larp/build.rs`).
+            // SAFETY: our module's handle and its first icon; posting does not wait.
+            unsafe {
+                if let Ok(instance) = GetModuleHandleW(None)
+                    && let Ok(icon) = LoadIconW(Some(instance.into()), PCWSTR(1 as *const u16))
+                {
+                    let _ = PostMessageW(Some(hwnd), WM_SETICON, WPARAM(0), LPARAM(icon.0 as isize));
+                    let _ = PostMessageW(Some(hwnd), WM_SETICON, WPARAM(1), LPARAM(icon.0 as isize));
+                }
+            }
         }
-        let Some(caption) = &self.caption else { return };
-        let text = format!(" | AHMAD {fps:.0} fps {ms:.1} ms/frame {draws:.0} draws/frame");
-        let mut text: Vec<u16> = caption.iter().copied().chain(text.encode_utf16()).collect();
+        let text = if AHMAD_TELEGRAM.is_empty() {
+            AHMAD_CAPTION.to_string()
+        } else {
+            format!("{AHMAD_CAPTION}  |  {AHMAD_TELEGRAM}")
+        };
+        let mut text: Vec<u16> = text.encode_utf16().collect();
         text.push(0);
         // Setting the text waits for the window's thread (a title thread,
         // which may not pump for a while), so a thread of ours does it and

@@ -1,12 +1,13 @@
 import heroUrl from '../assets/ahmad-hero.jpg'
+import { currentSaves, listSaveBackups, type CurrentSaves, type SaveBackup } from '../api/saves'
 import { activeConsoleProfile, graphicsPresets, matchesPreset } from '../graphics-presets'
-import { isNvidiaGpu, settingValue, tx } from '../render'
+import { settingValue, tx } from '../render'
 import { state } from '../state'
 import { esc } from '../ui'
-import type { Page } from '../views'
+import { views, type Page } from '../views'
 
-// "Loading screen" home: the player's photo in a crimson duotone crossed by Vice City sunset
-// stripes, the name set huge in Kufi, a slanted play plate, quality as one dial, and a gauge strip.
+// Streaming-style home: a full-bleed portrait hero with the play button, and the player's
+// real saves underneath as a row of "episodes" (the live save first, then backups).
 
 const presetNames: Record<string, string> = {
   'max-fps': 'Fast',
@@ -15,97 +16,123 @@ const presetNames: Record<string, string> = {
   quality: 'Maximum',
 }
 
-function summary(): string {
-  const parts: string[] = []
+let saves: { dataDir: string; current?: CurrentSaves; backups?: SaveBackup[] } | null = null
+let loading = ''
+
+function loadSaves(): void {
+  const dataDir = state.config.paths.dataDir
+  if (!dataDir || saves?.dataDir === dataDir || loading === dataDir) return
+  loading = dataDir
+  const next: NonNullable<typeof saves> = { dataDir }
+  void Promise.allSettled([currentSaves(dataDir), listSaveBackups(dataDir)]).then(([current, backups]) => {
+    loading = ''
+    if (current.status === 'fulfilled') next.current = current.value
+    if (backups.status === 'fulfilled') next.backups = backups.value
+    saves = next
+    if (state.tab === 'Home' && dataDir === state.config.paths.dataDir) views.renderPane()
+  })
+}
+
+function when(seconds: number | null | undefined): string {
+  if (!seconds) return ''
+  const date = new Date(seconds * 1000)
+  const diff = (Date.now() - date.getTime()) / 1000
+  if (diff < 3600) return tx('Just now')
+  if (diff < 86400) return tx('{0} h ago', String(Math.floor(diff / 3600)))
+  if (diff < 86400 * 7) return tx('{0} d ago', String(Math.floor(diff / 86400)))
+  return date.toLocaleDateString('ar-IQ-u-nu-latn', { day: 'numeric', month: 'long' })
+}
+
+function episode(title: string, big: string, meta: string, live: boolean, index: number): string {
+  return `<button type="button" class="ep${live ? ' is-live' : ''}" data-tab="Saves" style="--i:${index}">
+    <span class="ep-big" aria-hidden="true">${esc(big)}</span>
+    <span class="ep-text"><b>${esc(title)}</b><small>${esc(meta)}</small></span>
+    ${live ? '<span class="ep-bar" aria-hidden="true"></span>' : ''}
+  </button>`
+}
+
+function month(seconds: number): string {
+  return new Date(seconds * 1000).toLocaleDateString('ar-IQ-u-nu-latn', { month: 'long' })
+}
+
+function day(seconds: number | null | undefined): string {
+  return seconds ? String(new Date(seconds * 1000).getDate()) : ''
+}
+
+function savesRow(): string {
+  loadSaves()
+  const items: string[] = []
+  const current = saves?.current
+  if (current && current.slots > 0) {
+    items.push(episode(current.label || tx('Current game'), day(current.newest),
+      `${tx('{0} saves', String(current.slots))}${current.newest ? ` · ${when(current.newest)}` : ''}`, true, 0))
+  }
+  for (const backup of (saves?.backups ?? []).slice(0, 5 - items.length)) {
+    items.push(episode(tx('Backup'), day(backup.created), `${month(backup.created)} · ${when(backup.created)}`, false, items.length))
+  }
+  const body = items.length
+    ? `<div class="eps">${items.join('')}</div>`
+    : `<div class="eps-empty"><span>${saves ? tx('No saves yet. Play once and they show up here.') : tx('Loading saves…')}</span></div>`
+  return `<section class="row" aria-label="${tx('Saves')}">
+    <div class="row-head"><h2>${tx('Saves')}</h2><button type="button" class="row-more" data-tab="Saves">${tx('Show all')}</button></div>
+    ${body}
+  </section>`
+}
+
+function facts(): string {
+  const current = graphicsPresets().find(matchesPreset)
   const mode = settingValue('upscaler_mode')
-  parts.push(mode === 'native' || mode === 'dlaa' ? tx('Native 4K') : tx('4K with DLSS'))
-  if (activeConsoleProfile() === 'ps5-pro') parts.push(tx('PS5 Pro quality'))
-  if (settingValue('neural_rendering') === 'on') parts.push('DLSS 5')
-  return tx('Ready on {0}.', parts.join(tx(', ')))
-}
-
-function qualityDial(): string {
-  const presets = graphicsPresets()
-  const current = presets.find(matchesPreset)
-  const pending = state.hardwarePending || !state.settingsLoaded
-  const index = current ? presets.indexOf(current) : -1
-  const fill = index < 0 ? 0 : (index / Math.max(1, presets.length - 1)) * 100
-  return `<div class="dial" role="radiogroup" aria-label="${tx('Quality')}" style="--dial:${fill}%">
-    <span class="dial-track" aria-hidden="true"><span class="dial-fill"></span></span>
-    ${presets.map(item => `<button type="button" class="dial-stop" role="radio" aria-checked="${item === current}"
-      data-action="graphics-preset" data-profile="${item.id}"${pending ? ' disabled' : ''}>
-      <span class="dial-knob" aria-hidden="true"></span><span class="dial-label">${tx(presetNames[item.id] ?? item.label)}</span>
-    </button>`).join('')}
-  </div>`
-}
-
-function vramGauge(): string {
-  const bytes = state.hardware?.vramBytes ?? 0
-  const total = bytes > 0 ? bytes / 2 ** 30 : 0
-  return `<div class="gauge">
-    <span class="gauge-label">${tx('Video memory')}</span>
-    <span class="gauge-value" dir="ltr">${total ? `${Math.round(total)}<small> GB</small>` : '—'}</span>
-  </div>`
-}
-
-function consoleGauge(): string {
-  const current = activeConsoleProfile()
-  const items: [string, string][] = [['series-s', 'Series S'], ['series-x', 'Series X'], ['ps5-pro', 'PS5 Pro']]
-  return `<div class="gauge">
-    <span class="gauge-label">${tx('Device profile')}</span>
-    <span class="gauge-seg" role="radiogroup" aria-label="${tx('Device profile')}">
-      ${items.map(([id, label]) => `<button type="button" role="radio" aria-checked="${current === id}"
-        data-seg-kind="launch" data-seg-key="console" data-seg-value="${id}">${label}</button>`).join('')}
-    </span>
-  </div>`
-}
-
-function neuralGauge(): string {
-  const on = settingValue('neural_rendering') === 'on'
-  return `<div class="gauge">
-    <span class="gauge-label">DLSS 5</span>
-    <button type="button" class="gauge-switch" role="switch" aria-checked="${on}" aria-label="DLSS 5"${isNvidiaGpu() ? '' : ' disabled'}
-      data-seg-kind="setting" data-seg-key="neural_rendering" data-seg-value="${on ? 'off' : 'on'}">
-      <span class="gauge-switch-text">${on ? tx('On') : tx('Off')}</span><span class="gauge-switch-dot" aria-hidden="true"></span>
-    </button>
-  </div>`
-}
-
-function updateGauge(): string {
-  const info = state.updateInfo
-  const version = (state.boot?.appVersion ?? '').replace(/\.0$/, '')
-  return `<div class="gauge">
-    <span class="gauge-label">${tx('Updates')}</span>
-    ${info?.updateAvailable
-      ? `<button type="button" class="gauge-update" popovertarget="update-menu">${tx('Update to {0}', info.latestVersion.replace(/\.0$/, ''))}</button>`
-      : `<span class="gauge-value small">${tx('Up to date')} <span dir="ltr">${esc(version)}</span></span>`}
+  const profile = activeConsoleProfile()
+  const profileName = profile === 'ps5-pro' ? 'PS5 Pro' : profile === 'series-x' ? 'Series X' : 'Series S'
+  const update = state.updateInfo
+  return `<div class="hero-facts">
+    ${update?.updateAvailable
+      ? `<button type="button" class="fact-new" popovertarget="update-menu">${tx('Update to {0}', update.latestVersion.replace(/\.0$/, ''))}</button>`
+      : `<span class="fact-ok">${tx('Up to date')}</span>`}
+    <span>${tx(current ? presetNames[current.id] ?? current.label : 'Custom')}</span>
+    <span dir="ltr">${mode === 'native' || mode === 'dlaa' ? 'Native 4K' : 'DLSS'}</span>
+    <span class="fact-box" dir="ltr">${profileName}</span>
+    ${settingValue('neural_rendering') === 'on' ? '<span dir="ltr">DLSS 5</span>' : ''}
   </div>`
 }
 
 export const homePage: Page = {
   render() {
-    return `<div class="poster">
-      <section class="poster-photo" aria-hidden="true">
-        <img src="${heroUrl}" alt="">
-        <span class="poster-tint"></span>
-        <span class="poster-sun"></span>
-        <span class="poster-stripes"><i></i><i></i><i></i><i></i></span>
-        <span class="poster-fade"></span>
-        <span class="poster-caption"><b dir="ltr">AHMAD</b><small>${tx('GTA VI launcher for PC, in Arabic')}</small></span>
-      </section>
-      <section class="poster-copy">
-        <h1 class="poster-name">أحمد</h1>
-        <p class="poster-summary">${esc(summary())}</p>
-        <div class="poster-actions">
-          <button type="button" class="poster-link" data-tab="Saves">${tx('Saves')}</button>
-          <button type="button" class="poster-link" data-tab="Mods">${tx('Mods')}</button>
+    return `<div class="stream">
+      <section class="hero">
+        <div class="hero-art" aria-hidden="true"><img src="${heroUrl}" alt=""></div>
+        <div class="hero-copy">
+          <div class="hero-kicker"><span class="hero-a" dir="ltr">A</span>${tx('Ahmad edition')}</div>
+          <h1 class="hero-name">أحمد</h1>
+          ${facts()}
+          <div class="hero-actions">
+            <button type="button" class="hero-play" id="home-play" data-action="topbar-launch">
+              <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l14-8z" fill="currentColor"/></svg><span>${tx('Play')}</span>
+            </button>
+            <button type="button" class="hero-more" id="home-more" popovertarget="launch-menu" aria-label="${tx('More launch options')}" title="${tx('More launch options')}">
+              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button type="button" class="hero-ghost" data-tab="Settings">${tx('Settings')}</button>
+          </div>
         </div>
-        <div class="poster-quality">
-          <div class="poster-head"><h2>${tx('Quality')}</h2><button type="button" class="poster-link" data-tab="Settings">${tx('All settings')}</button></div>
-          ${qualityDial()}
-        </div>
-        <div class="gauges">${vramGauge()}${consoleGauge()}${neuralGauge()}${updateGauge()}</div>
       </section>
+      ${savesRow()}
     </div>`
   },
+}
+
+// The action bar owns the launch state; the hero button mirrors it.
+export function syncHomePlay(main: HTMLButtonElement): void {
+  const play = document.getElementById('home-play') as HTMLButtonElement | null
+  if (!play) return
+  play.innerHTML = main.innerHTML
+  play.disabled = main.disabled
+  play.title = main.title
+  play.classList.toggle('is-running', main.classList.contains('is-running'))
+  const more = document.getElementById('launch-more') as HTMLButtonElement | null
+  const homeMore = document.getElementById('home-more') as HTMLButtonElement | null
+  if (more && homeMore) {
+    homeMore.hidden = more.hidden
+    homeMore.disabled = more.disabled
+  }
 }
