@@ -1,0 +1,164 @@
+name: AHMAD update
+
+# Every few hours: if the base project has a new release, carry its changes into
+# AHMAD (rebranded), number it as the next 11.x, build it on Windows and publish
+# it here, where the launcher's update button looks.
+
+on:
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Base release tag to take (empty: the newest)'
+        required: false
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: ahmad-update
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.merge.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Find the newest base release
+        id: find
+        env:
+          WANTED: ${{ github.event.inputs.tag }}
+        run: |
+          set -euo pipefail
+          base=$(cat upstream/BASE)
+          tag="${WANTED:-}"
+          if [ -z "$tag" ]; then
+            for api in \
+              "https://git.vodka.build/api/v1/repos/skuza/vodka/releases?limit=10" \
+              "https://api.github.com/repos/skuza-oss/vodka/releases?per_page=10" \
+              "https://git.gtahub.st/api/v1/repos/skuza/vodka/releases?limit=10"; do
+              tag=$(curl -fsSL --max-time 30 "$api" \
+                | jq -r '[.[] | select(.draft|not) | select(.prerelease|not) | .tag_name][0] // empty' || true)
+              [ -n "$tag" ] && break
+            done
+          fi
+          if [ -z "$tag" ]; then echo "No base release found"; exit 1; fi
+          echo "base=$base newest=$tag"
+          newest=$(printf '%s\n%s\n' "${base#v}" "${tag#v}" | sort -V | tail -1)
+          if [ "${tag#v}" = "${base#v}" ] || [ "$newest" != "${tag#v}" ]; then
+            echo "new=" >> "$GITHUB_OUTPUT"
+          else
+            echo "new=$tag" >> "$GITHUB_OUTPUT"
+          fi
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+
+      - name: Fetch both releases' sources
+        if: steps.find.outputs.new != ''
+        env:
+          BASE: ${{ steps.find.outputs.base }}
+          NEW: ${{ steps.find.outputs.new }}
+        run: |
+          set -euo pipefail
+          fetch() {
+            local tag=$1 out=$2
+            mkdir -p "$out"
+            for url in \
+              "https://git.vodka.build/skuza/vodka/archive/$tag.tar.gz" \
+              "https://codeload.github.com/skuza-oss/vodka/tar.gz/refs/tags/$tag" \
+              "https://git.gtahub.st/skuza/vodka/archive/$tag.tar.gz"; do
+              if curl -fsSL --max-time 300 "$url" -o /tmp/src.tgz && tar -xzf /tmp/src.tgz -C "$out" --strip-components=1; then
+                return 0
+              fi
+              rm -rf "$out"; mkdir -p "$out"
+            done
+            echo "Could not download $tag"; return 1
+          }
+          fetch "$BASE" /tmp/base
+          fetch "$NEW" /tmp/new
+
+      - name: Carry the changes into AHMAD
+        id: merge
+        if: steps.find.outputs.new != ''
+        env:
+          NEW: ${{ steps.find.outputs.new }}
+        run: |
+          set -euo pipefail
+          git config user.name "AHMAD"
+          git config user.email "ahmad@users.noreply.github.com"
+          current=$(python3 tools/ahmad-bump.py . --current)
+          major=${current%%.*}; rest=${current#*.}; minor=${rest%%.*}
+          version="$major.$((minor + 1)).0"
+          for tree in /tmp/base /tmp/new; do
+            python3 tools/ahmad-rebrand.py "$tree"
+            python3 tools/ahmad-bump.py "$tree" "$current"
+          done
+          # The difference between the two releases, with AHMAD's names, as a patch.
+          cd /tmp/base
+          git init -q && git add -A && git -c user.name=x -c user.email=x@x commit -qm base
+          rsync -a --delete --exclude .git /tmp/new/ /tmp/base/
+          git add -A
+          git diff --cached --binary > /tmp/upstream.patch
+          cd "$GITHUB_WORKSPACE"
+          if ! git apply --3way --whitespace=nowarn \
+              --exclude=CHANGELOG.md --exclude=README.md --exclude=".github/*" /tmp/upstream.patch; then
+            echo "conflict=1" >> "$GITHUB_OUTPUT"
+            git status --short | head -50
+            exit 1
+          fi
+          python3 tools/ahmad-bump.py . "$version" --notes
+          echo "$NEW" > upstream/BASE
+          git add -A
+          git commit -qm "AHMAD $version"
+          git tag "v$version"
+          git push origin HEAD:${{ github.ref_name }} "v$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Report a conflict
+        if: failure() && steps.merge.outputs.conflict == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEW: ${{ steps.find.outputs.new }}
+        run: |
+          gh issue create --title "تحديث AHMAD يحتاج دمج يدوي ($NEW)" \
+            --body "التحديث الجديد ما انطبق تلقائياً على تعديلات AHMAD. افتح الـ Actions log للتفاصيل." || true
+
+  build:
+    needs: sync
+    if: needs.sync.outputs.version != ''
+    runs-on: windows-2025
+    timeout-minutes: 120
+    env:
+      VERSION: ${{ needs.sync.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: v${{ needs.sync.outputs.version }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Tools
+        shell: powershell
+        run: |
+          npm install --global pnpm@11.21.0
+          rustup show
+      - name: Build
+        shell: powershell
+        run: .\scripts\build-release.ps1 -SkipInstaller
+      - name: Publish
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $zip = Get-ChildItem dist -Filter 'ahmad-win64.zip' | Select-Object -First 1
+          if (-not $zip) { $zip = Get-ChildItem dist -Filter '*.zip' | Select-Object -First 1 }
+          if ($zip.Name -ne 'ahmad-win64.zip') { Copy-Item $zip.FullName dist/ahmad-win64.zip }
+          $notes = "تحديث AHMAD $env:VERSION`n`n- تحسينات بالأداء والثبات وإصلاحات للعبة."
+          gh release create "v$env:VERSION" dist/ahmad-win64.zip dist/SHA256SUMS.txt --title "AHMAD $env:VERSION" --notes $notes
