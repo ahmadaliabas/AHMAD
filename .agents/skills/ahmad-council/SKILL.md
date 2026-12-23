@@ -1,6 +1,6 @@
 ---
-name: vodka-council
-description: "Run an explicitly requested VODKA council across independent model providers for a high-impact decision or contested change."
+name: ahmad-council
+description: "Run an explicitly requested AHMAD council across independent model providers for a high-impact decision or contested change."
 ---
 
 # Independent council

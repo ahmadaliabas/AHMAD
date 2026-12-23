@@ -106,7 +106,7 @@ const PATH_CAP: usize = 32_768;
 
 /// Normalize only the virtual tail, never popping part of the mount root.
 /// Use the output itself as the component stack, including for short paths.
-/// Adapted from Selene0623, VODKA #4044 (GPL-3.0-or-later).
+/// Adapted from Selene0623, AHMAD #4044 (GPL-3.0-or-later).
 fn push_tail(out: &mut Vec<u16>, tail: &[u16]) {
     let backslash = u16::from(b'\\');
     let dot = u16::from(b'.');

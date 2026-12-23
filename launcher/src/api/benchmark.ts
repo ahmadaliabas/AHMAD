@@ -29,7 +29,7 @@ export interface BenchmarkRun {
   status: string
   message: string | null
   settings: Record<string, string>
-  vodka: string
+  ahmad: string
   virage: string
   adapter: string | null
   trackHash: string | null

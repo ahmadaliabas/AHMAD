@@ -15,7 +15,7 @@ fn rollback_version(tag: &str) -> Result<SemVer> {
     ensure!(
         version >= parse_semver(FIRST_PAIRED_BUILD).unwrap()
             && version < parse_semver(CURRENT_VERSION).context("Invalid launcher version")?,
-        "Choose an older VODKA release from v{FIRST_PAIRED_BUILD} onward"
+        "Choose an older AHMAD release from v{FIRST_PAIRED_BUILD} onward"
     );
     Ok(version)
 }
@@ -143,7 +143,7 @@ fn eligible(source: Source, releases: Vec<GitHubRelease>) -> Vec<UpdateInfo> {
 fn list(source: Source) -> Result<Vec<UpdateInfo>> {
     let suffix = match source {
         Source::GitHub => "?per_page=100",
-        Source::Vodka | Source::Mirror => "?limit=100",
+        Source::Ahmad | Source::Mirror => "?limit=100",
     };
     Ok(eligible(source, fetch(source, suffix)?))
 }
@@ -169,11 +169,11 @@ fn previous_releases_with(mut fetch_list: impl FnMut(Source) -> Result<Vec<Updat
 // The checksum authenticates the ZIP against the release metadata. Check the
 // actual payload as well to catch mislabelled or mixed release artifacts.
 pub(super) fn build_stamp(exe: &[u8]) -> Result<&[u8]> {
-    ensure!(exe.starts_with(b"MZ"), "Not a VODKA executable");
+    ensure!(exe.starts_with(b"MZ"), "Not a AHMAD executable");
     let mut stamp = None;
     for (offset, _) in exe.iter().enumerate().filter(|(_, b)| **b == b'V') {
         let Some(id) = exe[offset..]
-            .strip_prefix(b"VODKA-BUILD-ID:")
+            .strip_prefix(b"AHMAD-BUILD-ID:")
             .and_then(|tail| tail.get(..28))
         else {
             continue;
@@ -185,12 +185,12 @@ pub(super) fn build_stamp(exe: &[u8]) -> Result<&[u8]> {
         {
             ensure!(
                 stamp.is_none_or(|prev| prev == id),
-                "Conflicting VODKA build IDs"
+                "Conflicting AHMAD build IDs"
             );
             stamp = Some(id);
         }
     }
-    stamp.context("Missing VODKA build ID")
+    stamp.context("Missing AHMAD build ID")
 }
 
 // A suffix alone does not prove this is a self-update artifact. The runner
@@ -290,10 +290,10 @@ mod tests {
 
     #[test]
     fn first_party_release_requires_exact_first_party_assets() {
-        let source = Source::Vodka;
+        let source = Source::Ahmad;
         let tag = "v0.9.0";
         let release = info(source, fixture(source, tag), Some(tag)).unwrap();
-        assert_eq!(release.source, "git.vodka.build");
+        assert_eq!(release.source, "git.ahmad.build");
         assert!(allowed_update_url(release.checksums_url.as_deref().unwrap()));
         let mut bad = fixture(source, tag);
         bad.assets[1].browser_download_url = cdn_zip(tag).unwrap();
@@ -319,7 +319,7 @@ mod tests {
 
     #[test]
     fn launcher_must_match_tag_and_core_stamp() {
-        let core = b"MZ...VODKA-BUILD-ID:123456789abc-20261212000000;";
+        let core = b"MZ...AHMAD-BUILD-ID:123456789abc-20261212000000;";
         let mut exe = core.to_vec();
         for c in "VS_VERSION_INFO\0\0".encode_utf16() {
             exe.extend(c.to_le_bytes());
@@ -331,7 +331,7 @@ mod tests {
         assert!(verify_pair("v0.5.1", core, &exe).is_err());
         exe[20] = b'f';
         assert!(verify_pair("v0.5.0", core, &exe).is_err());
-        assert!(build_stamp(b"MZ...VODKA-BUILD-ID:dev;").is_err());
+        assert!(build_stamp(b"MZ...AHMAD-BUILD-ID:dev;").is_err());
     }
 
     #[test]
@@ -339,7 +339,7 @@ mod tests {
         for nullable in [false, true] {
             let mut json = serde_json::json!({
                 "tag_name":"v0.5.0", "draft":false, "prerelease":false,
-                "html_url":"https://github.com/skuza-oss/vodka/releases/tag/v0.5.0"
+                "html_url":"https://github.com/skuza-oss/ahmad/releases/tag/v0.5.0"
             });
             if nullable {
                 json["name"] = serde_json::Value::Null;
@@ -356,7 +356,7 @@ mod tests {
     #[test]
     fn empty_history_falls_through_and_is_distinct_from_network_failure() {
         let entries = previous_releases_with(|source| match source {
-            Source::Vodka => Ok(Vec::new()),
+            Source::Ahmad => Ok(Vec::new()),
             Source::GitHub => bail!("HTTP 451"),
             Source::Mirror => Ok(vec![info(source, fixture(source, "v0.5.0"), None)?]),
         }).unwrap();
@@ -368,7 +368,7 @@ mod tests {
     #[test]
     #[ignore = "Live read-only request to all release hosts"]
     fn official_history_and_mirror_tags_are_usable() {
-        for source in [Source::Vodka, Source::GitHub, Source::Mirror] {
+        for source in [Source::Ahmad, Source::GitHub, Source::Mirror] {
             let history = list(source).unwrap();
             let first = history.first().expect("no eligible versions");
             let tag = format!("v{}", first.latest_version);

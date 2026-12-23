@@ -35,7 +35,7 @@ class OfflineTests(unittest.TestCase):
         lock.start()
         self.addCleanup(lock.stop)
 
-    def pair(self, track="vodka-rain-gate"):
+    def pair(self, track="ahmad-rain-gate"):
         return [f.run(self.root / role, i, role, track=track) for i, role in enumerate(("A", "B"), 1)]
 
     def expect(self, case, report):
@@ -95,7 +95,7 @@ class OfflineTests(unittest.TestCase):
         self.expect("VISUAL", cmp.compare(a, b))
 
     def test_partial(self):
-        paths = self.pair("vodka-gate")
+        paths = self.pair("ahmad-gate")
         originals = [proof.read(x / "run.json") for x in paths]
 
         def replace(root, raw):
@@ -368,7 +368,7 @@ class OfflineTests(unittest.TestCase):
                 self.assertEqual(data["10-30s"]["status"], expected)
 
     def test_missing_pacing_cli(self):
-        a, b = self.pair("vodka-gate")
+        a, b = self.pair("ahmad-gate")
         out = self.root / "comparison.json"
         for content in (None, b"invalid", b"\xff"):
             path = b / "frames.csv"
@@ -414,7 +414,7 @@ class OfflineTests(unittest.TestCase):
                     self.assertEqual(flight[side]["pairs"], 2)
 
     def test_hitch(self):
-        a, b = [f.run(self.root / role, n, role, track="vodka-gate", hitches=count)
+        a, b = [f.run(self.root / role, n, role, track="ahmad-gate", hitches=count)
                 for role, n, count in (("A", 1, 18), ("B", 2, 193))]
         result = cmp.compare(a, b)
         self.expect("HITCH", result)
@@ -445,8 +445,8 @@ class OfflineTests(unittest.TestCase):
             self.assertEqual([name for name in changes if changes[name] > policy[name]], [k])
 
     def compare_house_stalls(self, count):
-        a = f.run(self.root / "A", 1, track="vodka-gate", house_stalls=1, extra_us=10000)
-        b = f.run(self.root / "B", 2, "B", track="vodka-gate", house_stalls=count)
+        a = f.run(self.root / "A", 1, track="ahmad-gate", house_stalls=1, extra_us=10000)
+        b = f.run(self.root / "B", 2, "B", track="ahmad-gate", house_stalls=count)
         approval = self.root / "review.json"
         proof.atomic(approval, {})
         with patch.object(review, "validate", return_value="pass"):
@@ -568,7 +568,7 @@ class OfflineTests(unittest.TestCase):
         for path in paths:
             log = path / "victory.log"
             original = log.read_bytes()
-            log.write_bytes(original.replace(b'"used":60', b'"used":88').replace(b"VODKA_EVIDENCE", b"\x1b[3mVODKA_EVIDENCE\x1b[0m"))
+            log.write_bytes(original.replace(b'"used":60', b'"used":88').replace(b"AHMAD_EVIDENCE", b"\x1b[3mAHMAD_EVIDENCE\x1b[0m"))
             f.rehash(path)
             self.assertEqual(cmp.compare(*paths)["exitCode"], 2 if path.name == "A" else 1)
             log.write_bytes(original)
@@ -607,7 +607,7 @@ class OfflineTests(unittest.TestCase):
             if clock[0] >= 1_500_000_000:
                 with events.open("ab") as stream:
                     stream.write(b'{"event":"finish","name":"flyover"}\n{"event":"finish","name":"session"}\n')
-        args = SimpleNamespace(run_dir=self.root, track="vodka-rain-gate", timeout=2, clip_seconds=5,
+        args = SimpleNamespace(run_dir=self.root, track="ahmad-rain-gate", timeout=2, clip_seconds=5,
                                clip_fps=10, clip_scale=None)
         process = dict(pid=1, processStartUtc="2025-01-01T00:00:00Z")
         with (patch.object(probe, "watch_run", return_value=(run, process)),

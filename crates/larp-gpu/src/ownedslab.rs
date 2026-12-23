@@ -566,7 +566,7 @@ pub(crate) fn sweep() {
     }
 }
 
-/// Owned-copy slab placement defaults on (VGLALALA, vodka#1634).
+/// Owned-copy slab placement defaults on (VGLALALA, ahmad#1634).
 fn enabled() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     crate::perf_flags::env_bool(&ON, "LARP_COPY_SLAB", "owned-copy slab heaps")

@@ -1654,8 +1654,8 @@ fn resolve_bindings_path(
             return (cand.clone(), true);
         }
     }
-    // None exist yet: prefer package root if `vodka.exe` lives in `bin\` beside
-    // `options.ini` or `series-x.cmd`, else beside `vodka.exe`, else `%LOCALAPPDATA%\larp`.
+    // None exist yet: prefer package root if `ahmad.exe` lives in `bin\` beside
+    // `options.ini` or `series-x.cmd`, else beside `ahmad.exe`, else `%LOCALAPPDATA%\larp`.
     if let Some(root) = parent_root
         && (root.join("options.ini").is_file() || root.join("series-x.cmd").is_file())
     {
@@ -3538,7 +3538,7 @@ fn create_menu_child(hwnd: HWND) -> HWND {
             cbSize: size_of::<wm::WNDCLASSEXW>() as u32,
             lpfnWndProc: Some(menu_proc),
             hInstance: GetModuleHandleW(std::ptr::null()),
-            lpszClassName: w!("VodkaSettingsInput"),
+            lpszClassName: w!("AhmadSettingsInput"),
             ..Default::default()
         };
         static REGISTERED: OnceLock<bool> = OnceLock::new();
@@ -4006,7 +4006,7 @@ pub(crate) mod tests {
 
     #[test]
     fn startup_keeps_existing_fallback_bindings() {
-        const CHILD: &str = "VODKA_TEST_FALLBACK_BINDINGS";
+        const CHILD: &str = "AHMAD_TEST_FALLBACK_BINDINGS";
         if let Some(base) = std::env::var_os(CHILD) {
             let base = PathBuf::from(base);
             assert_eq!(base.parent(), Some(std::env::temp_dir().as_path()));
@@ -4017,7 +4017,7 @@ pub(crate) mod tests {
             return;
         }
 
-        let root = std::env::temp_dir().join(format!("vodka-fallback-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("ahmad-fallback-{}", std::process::id()));
         std::fs::create_dir(&root).unwrap();
         let fallback = root.join("larp").join("bindings.ini");
         std::fs::create_dir(root.join("larp")).unwrap();
@@ -4052,13 +4052,13 @@ pub(crate) mod tests {
     // Run in a child so the process-wide store and watcher use a private file.
     #[test]
     fn watch_external_saves() {
-        if std::env::var_os("VODKA_TEST_BINDINGS_CHILD").is_none() {
-            let path = std::env::temp_dir().join(format!("vodka-bindings-{}.ini", std::process::id()));
+        if std::env::var_os("AHMAD_TEST_BINDINGS_CHILD").is_none() {
+            let path = std::env::temp_dir().join(format!("ahmad-bindings-{}.ini", std::process::id()));
             // Older versions turned keyboard and mouse off over the second line.
             save_atomic(&path, "MoveUp = W\nA = F13\n").unwrap();
             let status = std::process::Command::new(std::env::current_exe().unwrap())
                 .args(["--exact", "modules::gameinput::mnk::tests::watch_external_saves"])
-                .env("VODKA_TEST_BINDINGS_CHILD", &path)
+                .env("AHMAD_TEST_BINDINGS_CHILD", &path)
                 .env("LARP_MNK", "1")
                 .env("LARP_MNK_BINDINGS", &path)
                 .status()
@@ -4067,7 +4067,7 @@ pub(crate) mod tests {
             assert!(status.success());
             return;
         }
-        let path = PathBuf::from(std::env::var_os("VODKA_TEST_BINDINGS_CHILD").unwrap());
+        let path = PathBuf::from(std::env::var_os("AHMAD_TEST_BINDINGS_CHILD").unwrap());
         assert_eq!(path, PathBuf::from(std::env::var_os("LARP_MNK_BINDINGS").unwrap()));
         assert_eq!(path.parent(), Some(std::env::temp_dir().as_path()));
         let forward = || load_bindings().unwrap().axes[5].clone();
@@ -4260,7 +4260,7 @@ pub(crate) mod tests {
         let current = std::thread::current();
         let test = current.name().unwrap();
         let name = test.rsplit("::").next().unwrap();
-        let dir = std::env::temp_dir().join(format!("vodka-hotkeys-{}-{name}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("ahmad-hotkeys-{}-{name}", std::process::id()));
         std::fs::create_dir(&dir).unwrap();
         let output = std::process::Command::new(std::env::current_exe().unwrap())
             .args(["--exact", test, "--nocapture"])

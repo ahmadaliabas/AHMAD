@@ -55,7 +55,7 @@ impl Environment {
             .unwrap_or_else(|| home.join(default)))
     }
     pub(super) fn data(&self) -> Result<PathBuf> {
-        Ok(self.xdg("XDG_DATA_HOME", ".local/share")?.join("vodka"))
+        Ok(self.xdg("XDG_DATA_HOME", ".local/share")?.join("ahmad"))
     }
     pub(super) fn expand(&self, p: &Path) -> Result<PathBuf> {
         let p = if let Ok(rel) = p.strip_prefix("~") {
@@ -147,7 +147,7 @@ impl Environment {
             p.cache_dir = self
                 .path("LARP_LINUX_CACHE")
                 .or_else(|| self.path("LARP_CACHE_DIR"))
-                .unwrap_or(self.xdg("XDG_CACHE_HOME", ".cache")?.join("vodka"));
+                .unwrap_or(self.xdg("XDG_CACHE_HOME", ".cache")?.join("ahmad"));
         }
         p.data_dir = self.resolved(&p.data_dir)?;
         p.cache_dir = self.resolved(&p.cache_dir)?;
@@ -158,7 +158,7 @@ impl Environment {
 pub(crate) fn base_dir(launcher: &Path, _: impl FnOnce() -> Result<PathBuf>) -> Result<PathBuf> {
     let default = Environment::capture()
         .xdg("XDG_CONFIG_HOME", ".config")?
-        .join("vodka");
+        .join("ahmad");
     Ok(launcher
         .parent()
         .filter(|dir| crate::portable_directory(dir))
@@ -199,7 +199,7 @@ pub(crate) fn save_candidates() -> Vec<(PathBuf, String)> {
     [
         env.data().map(|d| d.join("data")),
         env.xdg("XDG_CONFIG_HOME", ".config")
-            .map(|d| d.join("app.skuza.vodka/data")),
+            .map(|d| d.join("app.skuza.ahmad/data")),
         env.xdg("XDG_DATA_HOME", ".local/share")
             .map(|d| d.join("larp/data")),
     ]
@@ -230,7 +230,7 @@ pub(crate) fn for_storage(config: &Config) -> Config {
 pub(crate) fn initial(_: &Path) -> Config {
     let env = Environment::capture();
     let mut c = Config::default();
-    if env.value("VODKA_RUNNER") == Some(OsStr::new("wine")) {
+    if env.value("AHMAD_RUNNER") == Some(OsStr::new("wine")) {
         c.linux.runner = super::Runner::Wine;
     }
     let _ = env.populate(&mut c);
@@ -250,7 +250,7 @@ impl Install {
     pub(crate) fn resolve(env: &Environment, pack: &Path) -> Result<Self> {
         let exe = env::current_exe()?;
         let dev = cfg!(debug_assertions)
-            .then(|| env.path("VODKA_DEV_ROOT"))
+            .then(|| env.path("AHMAD_DEV_ROOT"))
             .flatten();
         let root = dev
             .as_deref()
@@ -269,7 +269,7 @@ impl Install {
             );
         }
         ensure!(
-            dev || root.join("vodka.exe").is_file(),
+            dev || root.join("ahmad.exe").is_file(),
             "Extract the complete Linux package beside the launcher"
         );
         let mut install = Self {
@@ -293,7 +293,7 @@ impl Install {
         ensure!(
             paths.next().is_none()
                 && install.core.canonicalize()? == install.core
-                && (dev || install.core == root.join("vodka.exe")),
+                && (dev || install.core == root.join("ahmad.exe")),
             "The runtime is outside this installation"
         );
         if !dev && pack.as_os_str().is_empty() && env.value("LARP_SHADER_REPLACE").is_none() {
@@ -311,9 +311,9 @@ impl Install {
             .current_dir(&self.scripts)
             .stdin(Stdio::null())
             .arg(self.scripts.join(name))
-            .env_remove("VODKA_EXPECTED_CORE");
+            .env_remove("AHMAD_EXPECTED_CORE");
         if !self.core.as_os_str().is_empty() {
-            cmd.env("VODKA_EXPECTED_CORE", &self.core);
+            cmd.env("AHMAD_EXPECTED_CORE", &self.core);
         }
         cmd
     }
@@ -410,7 +410,7 @@ mod tests {
             env.xdg("XDG_CACHE_HOME", ".cache").unwrap(),
             Path::new("/home/tester/.cache")
         );
-        assert_eq!(env.data().unwrap(), Path::new("/custom/data/vodka"));
+        assert_eq!(env.data().unwrap(), Path::new("/custom/data/ahmad"));
         for bad in [
             "relative/path",
             "~/bad:dir",
@@ -481,7 +481,7 @@ mod tests {
         let err = check_path("larpExe", Path::new(""))
             .unwrap_err()
             .to_string();
-        assert!(err.contains("Check the VODKA core"), "{err}");
+        assert!(err.contains("Check the AHMAD core"), "{err}");
 
         check_path("wine", &wine_bin).unwrap();
         let err = check_path("wine", &fsr_dir).unwrap_err().to_string();
@@ -521,7 +521,7 @@ pub(crate) fn check_path(key: &str, path: &Path) -> Result<()> {
         "larpExe" => {
             ensure!(
                 !path.as_os_str().is_empty(),
-                "Check the VODKA core in Settings → Launcher → Folders."
+                "Check the AHMAD core in Settings → Launcher → Folders."
             );
             super::validate_runtime(path)?;
         }

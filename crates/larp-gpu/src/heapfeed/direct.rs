@@ -91,7 +91,7 @@ use std::sync::{Mutex, MutexGuard, OnceLock};
 const SPAN: usize = 64 << 10;
 
 /// Opt-in CPU-mapped card memory (`LARP_HEAP_DIRECT=1|on|true|auto`;
-/// adapted from VGLALALA/vodka-rdna#79, @ddxsuperman). Defaults off: with
+/// adapted from VGLALALA/ahmad-rdna#79, @ddxsuperman). Defaults off: with
 /// every decision under the feed's lock, the queued sharded path measured
 /// higher mean/1%-low FPS and lower P95/P99 latency on 6C/12T CPU-bound city
 /// runs, and the sharded writes in place ([`sharded`]) are not scored yet.

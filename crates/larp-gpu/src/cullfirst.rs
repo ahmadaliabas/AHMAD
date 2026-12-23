@@ -1,6 +1,6 @@
 //! The title's culling on the card never runs without its pipelines
 //! (`LARP_CULL_FIRST`, on; `=0` or `=off` disables it). Ported on 2026-12-07
-//! from RicerBoy/DropItLikeItsHot (DILIH, GPL-3.0-or-later). VODKA uses
+//! from RicerBoy/DropItLikeItsHot (DILIH, GPL-3.0-or-later). AHMAD uses
 //! `LARP_CULL_FIRST` for DILIH's `DILIH_CULL_FIRST` (`cullwatch`).
 //!
 //! Each frame the title builds a depth pyramid (`CS_InitDepthPyramid3x3`,

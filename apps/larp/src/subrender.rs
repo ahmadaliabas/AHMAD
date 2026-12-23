@@ -7,7 +7,7 @@
 //! LarpCeption's render scheduling (REA's `super4-gpu-only`, larpalpatin/LarpCeption v2 `35bfab6`,
 //! GPL-3.0-or-later) supplied the dynamic LPT order with ready-phase hoisting,
 //! the lighting splits and the scene/water/SSR split (phase 11).
-//! VODKA adapted the scheduler via `cuddlyblanket/larp-frontier` and `larp-more-better`
+//! AHMAD adapted the scheduler via `cuddlyblanket/larp-frontier` and `larp-more-better`
 //! on 2026-12-14, with retail byte checks and drain guards. The port also
 //! includes the ready-aware worker pop and RT phase 78 priority boost.
 //! Lighting viewport isolation and Phase 11 cleanup adapt @uttogg's #3051.
@@ -2529,7 +2529,7 @@ extern "system" fn run_phases(list: usize, b: usize, c: usize, d: usize) -> u64 
 // Dynamic LPT Scheduler, 4-Way Lighting Split, P11 Split & RT P78 Boost
 // Scheduling and splits from REA's LarpCeption v2 (35bfab6), via
 // cuddlyblanket/larp-frontier and larp-more-better (GPL-3.0-or-later).
-// See the module notice for VODKA adaptations and later contributors.
+// See the module notice for AHMAD adaptations and later contributors.
 // ============================================================================
 
 /// Retail `1.0.2.1` executable BLAKE3 digest (`larp_game::hooks`).

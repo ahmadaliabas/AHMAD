@@ -240,7 +240,7 @@ extern "system" fn create_queue(
     )
 }
 
-/// Adapted from VGLALALA/vodka-rdna#80 (@ddxsuperman) and
+/// Adapted from VGLALALA/ahmad-rdna#80 (@ddxsuperman) and
 /// VictoryX-dev/Revive#107. Keep the console budget for low or unknown RAM.
 fn staging_floor(ram_gib: Option<u64>) -> u64 {
     match ram_gib {
@@ -2487,7 +2487,7 @@ fn read_exact_at(file: &std::fs::File, out: &mut [u8], offset: u64) -> Result<()
     )
 }
 
-// Recovery and regression cases adapted from Elijah-J, vodka PR #2619,
+// Recovery and regression cases adapted from Elijah-J, ahmad PR #2619,
 // extended with bounded backoff for transient Windows resource errors.
 #[inline]
 fn read_exact_with(
@@ -4273,7 +4273,7 @@ mod queue_tests {
         }
 
         // Synthetic GDK vectors from @wish131400 (larpcity/larp#1855) via @SergeAx
-        // (skuza-oss/vodka#470, GPL-3.0-or-later). See larp-formats/src/bcpack/tests.rs.
+        // (skuza-oss/ahmad#470, GPL-3.0-or-later). See larp-formats/src/bcpack/tests.rs.
         const BC1: [u8; 72] = [
             0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x03, 0x03, 0x03, 0x03, 0x03, 0x03, 0x03,
             0x03, 0x01, 0x01, 0x20, 0x40, 0x20, 0x20, 0x40, 0x20, 0x01, 0x01, 0x04, 0x10, 0x04, 0x04,

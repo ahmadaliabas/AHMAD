@@ -1,6 +1,6 @@
 ---
-name: vodka-investigate
-description: "Investigate a specific VODKA report, crash or regression using logs and a falsifiable reproduction."
+name: ahmad-investigate
+description: "Investigate a specific AHMAD report, crash or regression using logs and a falsifiable reproduction."
 ---
 
 # Investigate a report

@@ -1,6 +1,6 @@
 //! Has the crash report explain a script's use of an empty pointer (Series 1.0.2.1).
 //!
-//! Starting a mission's minigame can end the title on every layer (skuza-oss/vodka #289, #463, #763, #1406,
+//! Starting a mission's minigame can end the title on every layer (skuza-oss/ahmad #289, #463, #763, #1406,
 //! #1640, #1969; larpcity/larp #2898 and others): access violation reading 0x2c at title+0x3de5030.
 //! That is the script interpreter's 32-bit load: it takes an address off the script's stack, reads it and puts
 //! the value back, and the address there is a null structure's field. In that mission a clean-up function runs

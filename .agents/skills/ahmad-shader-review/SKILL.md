@@ -1,6 +1,6 @@
 ---
-name: vodka-shader-review
-description: "Check VODKA shader translation, replacement and driver pipeline changes for rendering and cache regressions."
+name: ahmad-shader-review
+description: "Check AHMAD shader translation, replacement and driver pipeline changes for rendering and cache regressions."
 ---
 
 # Review shader behavior

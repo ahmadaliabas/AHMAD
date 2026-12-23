@@ -85,7 +85,7 @@ impl TranslatorPolicy {
         let enabled = |name| read(name).is_ok_and(|v| v.trim() == "1");
         Self {
             wine,
-            // VGLALALA, vodka-rdna #164. Keep Wine on the original CFG.
+            // VGLALALA, ahmad-rdna #164. Keep Wine on the original CFG.
             join_edges: match read("LARP_JOIN_EDGES").as_deref().map(str::trim) {
                 Ok("1") => true,
                 Ok("0") => false,
@@ -93,7 +93,7 @@ impl TranslatorPolicy {
             },
             loop_exit: enabled("LARP_LOOP_EXIT"),
             uniform_first_lane: enabled("LARP_UNIFORM_FIRST_LANE"),
-            // #1928 and VGLALALA's vodka-rdna #87: native glass only.
+            // #1928 and VGLALALA's ahmad-rdna #87: native glass only.
             kill_exclusions: if native_amd && family != GpuFamily::Rdna2 {
                 &[0xc5d4_ff74_b695_d1f2]
             } else {
@@ -223,7 +223,7 @@ impl HostPolicy {
         } else {
             None
         };
-        // VGLALALA #1161, vodka-rdna #27 and v1.3.0 (#41, #47). The breakable-glass
+        // VGLALALA #1161, ahmad-rdna #27 and v1.3.0 (#41, #47). The breakable-glass
         // prepass can hang or crash amdxc64 on RDNA 2 and 4. Resolve the override
         // once for both offline preparation and live creation, even with cached blobs.
         let (glass, glass_setting) = if amd {
@@ -508,7 +508,7 @@ pub(crate) fn blackwell_gpu() -> bool {
     policy().family == GpuFamily::NvidiaBlackwell
 }
 
-/// Before any worker, heap probe or cache key (vodka-rdna 830c64b, 48f5910).
+/// Before any worker, heap probe or cache key (ahmad-rdna 830c64b, 48f5910).
 pub(crate) fn init(
     vendor_id: u32,
     device_id: u32,
@@ -534,7 +534,7 @@ pub(crate) fn init(
     })
 }
 
-// Adapted from VGLALALA/vodka-rdna b6572d08, via iceboerg00/larp-amd
+// Adapted from VGLALALA/ahmad-rdna b6572d08, via iceboerg00/larp-amd
 // be97eb5 (GPL-3.0). Keep the extra ordering opt-in on other adapters.
 fn new_tiles_after_copies(amd: bool, setting: Option<&str>) -> bool {
     match setting.map(str::trim) {

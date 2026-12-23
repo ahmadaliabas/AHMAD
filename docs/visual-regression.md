@@ -4,7 +4,7 @@ Every performance comparison needs a separate rendering check. Faster frames can
 
 ## Release collection and review
 
-Run from the intended checkout. Use its tracked scripts/virage/run-vodka-virage.ps1,
+Run from the intended checkout. Use its tracked scripts/virage/run-ahmad-virage.ps1,
 visual-probe.py, record-session.py, review.py and compare-virage-runs.py for
 manual and unattended work. The external suite supplies tracks and zone data.
 The pinned recorder checkout supplies VIrage v0.7.2. External wrappers, old
@@ -60,7 +60,7 @@ normal usage is four copies plus cache growth. Interrupted runs may retain
 their copies.
 
 On exit 3 retain the printed session digest. Inspect both bundles as described
-below. For each of vodka-gate and vodka-rain-gate, pass its *-bundle.json to
+below. For each of ahmad-gate and ahmad-rain-gate, pass its *-bundle.json to
 review.py decide and write the sibling *-review.json. Keep findings specific
 to that suite. Resume with the same options and the printed digest.
 
@@ -119,13 +119,13 @@ paths. Store reports directly in the private parent of the run directories.
 Stop on any failed collection. The collector prints the exact child path on success.
 
 ~~~powershell
-$run = './scripts/virage/run-vodka-virage.ps1'
+$run = './scripts/virage/run-ahmad-virage.ps1'
 $common = @{Profile=$profile; SuiteRoot=$suite; VirageDir=$virage; GameExe=$game; RunsDir=$private;
             CacheDir=$seed; TitleSettingsDir=$settings; DlssDir=$runtime; RuntimeSha256=$runtimePin}
-$a = @{Executable=(Join-Path $stageA 'vodka.exe'); Inventory=$inventoryA}
-$b = @{Executable=(Join-Path $stageB 'vodka.exe'); Inventory=$inventoryB}
-$scored = 'vodka-gate'
-$visual = 'vodka-visual-all-zones'
+$a = @{Executable=(Join-Path $stageA 'ahmad.exe'); Inventory=$inventoryA}
+$b = @{Executable=(Join-Path $stageB 'ahmad.exe'); Inventory=$inventoryB}
+$scored = 'ahmad-gate'
+$visual = 'ahmad-visual-all-zones'
 $A1 = & $run @common @a -Role A -Track $scored
 $B1 = & $run @common @b -Role B -Track $scored
 $VA = & $run @common @a -Role A -Track $visual -CaptureVisuals -CaptureVideo
@@ -137,7 +137,7 @@ $result = Join-Path $private "$scored-comparison.json"
 python -I -B scripts/virage/review.py collect $A1 $B1 $VA $VA2 $VB --out $bundle
 ~~~
 
-Repeat the entire five-run set with **both** track variables set to **vodka-rain-gate**.
+Repeat the entire five-run set with **both** track variables set to **ahmad-rain-gate**.
 Release proof requires both comparisons. The shorter visual-gate and fast-drive-visual
 presets are for diagnosis. Inspect indoor shadows, downtown day/night, 180 km/h
 streaming, abismo-key-road, atlantic-coast, emerald-spring and port-gellhorn-road.
@@ -176,7 +176,7 @@ with the nominal route duration so timing jitter cannot penalize equal counts.
 The 8 GB GPU requirement allows DXGI readings of at least 7500 MB.
 Tails use nearest rank on raw QPC differences. Low-sample p99.9 is flagged.
 Use --root for an explicit private reference root when needed. The optional outcomes
-adapter runs after publication. Fixture jobs set VODKA_EVIDENCE_FIXTURE=1.
+adapter runs after publication. Fixture jobs set AHMAD_EVIDENCE_FIXTURE=1.
 
 ### Automatic frame pacing
 
@@ -232,7 +232,7 @@ measured regression and unverified for broken prerequisites. See the
 
 Store evidence.json beside the original run.json. Retain the merged game output
 in victory.log, separate recorder stdout and stderr and any declared port log.
-Each exact line includes VODKA_EVIDENCE followed by a space and one JSON object
+Each exact line includes AHMAD_EVIDENCE followed by a space and one JSON object
 with event, pid, processStartUtc, utc and qpcNs. Emit effective with settings and
 payloadSha256, then startup and render phases in either order, sample records
 through the first interval past the measured window, then end. The parser in

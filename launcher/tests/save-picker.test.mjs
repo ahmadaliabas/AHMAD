@@ -10,7 +10,7 @@ const names = ['formerFolders', 'rememberFolder', 'useSaveSource', 'clearSaveSou
   'rememberBackup', 'importSaveSource', 'isBusyProcess', 'refreshSetup', 'shaderFolderIssue', 'refreshPcChecks', 'refreshSaveSources', 'renderSaves', 'setNotice', 'runAction', 'runSaveAction', 'changePath', 'savePath']
 const handlers = statements.filter(node => ts.isFunctionDeclaration(node) && names.includes(node.name?.text))
 assert.equal(handlers.length, names.length)
-const script = new Script(launcherScript(`const FOLDERS_KEY = 'vodka-data-folders'\n` + handlers.map(node => node.getText().replace(/^export /, '')).join('\n')), { filename: 'launcher:save-picker' })
+const script = new Script(launcherScript(`const FOLDERS_KEY = 'ahmad-data-folders'\n` + handlers.map(node => node.getText().replace(/^export /, '')).join('\n')), { filename: 'launcher:save-picker' })
 
 const automatic = { dataDir: 'source', label: 'Automatic', slots: 1, otherProfiles: 0, chosen: false, importable: true, checked: true }
 const chosen = { ...automatic, label: 'Chosen folder', chosen: true }

@@ -9,7 +9,7 @@ use {
 };
 
 #[cfg(target_os = "linux")]
-pub(crate) const NAME: &str = "VODKA.desktop";
+pub(crate) const NAME: &str = "AHMAD.desktop";
 #[cfg(target_os = "linux")]
 pub(crate) const ALTERNATE: Option<&str> = None;
 
@@ -43,7 +43,7 @@ fn desktop_entry(exe: &Path) -> Result<String> {
     }
     let dir = dir.replace('\\', r"\\").replace(' ', r"\s");
     Ok(format!(
-        "[Desktop Entry]\nType=Application\nName=VODKA\nExec=\"{quoted}\" {ARG}\nPath={dir}\nTerminal=false\nX-VODKA-QuickPlay=true\n"
+        "[Desktop Entry]\nType=Application\nName=AHMAD\nExec=\"{quoted}\" {ARG}\nPath={dir}\nTerminal=false\nX-AHMAD-QuickPlay=true\n"
     ))
 }
 
@@ -78,7 +78,7 @@ pub(crate) fn remove(
     let parent = path.parent().context("Missing desktop folder")?;
     let desktop = File::open(parent)?;
     let dir = tempfile::Builder::new()
-        .prefix(".vodka-")
+        .prefix(".ahmad-")
         .permissions(fs::Permissions::from_mode(0o700))
         .tempdir_in(parent)?;
     let private = File::open(dir.path())?;
@@ -164,8 +164,8 @@ mod tests {
 
     #[test]
     fn escapes_desktop_fields_without_a_shell() {
-        let entry = desktop_entry(Path::new("/Games 100/$HOME/\"VODKA\"")).unwrap();
-        assert!(entry.contains("Exec=\"/Games 100/\\\\$HOME/\\\\\"VODKA\\\\\"\" --play\n"));
+        let entry = desktop_entry(Path::new("/Games 100/$HOME/\"AHMAD\"")).unwrap();
+        assert!(entry.contains("Exec=\"/Games 100/\\\\$HOME/\\\\\"AHMAD\\\\\"\" --play\n"));
         assert!(entry.contains("Path=/Games\\s100/$HOME\n"));
         assert!(
             desktop_entry(Path::new("/Games 100%/launcher"))
@@ -181,7 +181,7 @@ mod tests {
     #[test]
     fn write_inspect_and_remove_happy_path_cleans_up_staging_dir() {
         let desktop = tempfile::tempdir().unwrap();
-        let exe = desktop.path().join("vodka-launcher");
+        let exe = desktop.path().join("ahmad-launcher");
         let path = desktop.path().join(NAME);
         write(&path, &exe, Entry::QuickPlay).unwrap();
         assert_eq!(
@@ -215,7 +215,7 @@ mod tests {
     #[test]
     fn remove_restores_modified_shortcut_without_leaking_staging_dir() {
         let desktop = tempfile::tempdir().unwrap();
-        let exe = desktop.path().join("vodka-launcher");
+        let exe = desktop.path().join("ahmad-launcher");
         let path = desktop.path().join(NAME);
         write(&path, &exe, Entry::QuickPlay).unwrap();
         let modified = b"[Desktop Entry]\nName=Custom\n";
@@ -240,10 +240,10 @@ mod tests {
 
     #[test]
     fn escapes_backslash_and_backtick_and_rejects_cr_and_tab() {
-        let entry = desktop_entry(Path::new(r"/games/a\b/`cmd`/vodka")).unwrap();
-        assert!(entry.contains(r#"Exec="/games/a\\\\b/\\`cmd\\`/vodka" --play"#));
+        let entry = desktop_entry(Path::new(r"/games/a\b/`cmd`/ahmad")).unwrap();
+        assert!(entry.contains(r#"Exec="/games/a\\\\b/\\`cmd\\`/ahmad" --play"#));
         assert!(entry.contains(r"Path=/games/a\\b/`cmd`"));
-        for bad in ["/games/a\rb/vodka", "/games/a\tb/vodka"] {
+        for bad in ["/games/a\rb/ahmad", "/games/a\tb/ahmad"] {
             let err = desktop_entry(Path::new(bad)).unwrap_err().to_string();
             assert!(err.contains("unsupported by desktop shortcuts"), "{err}");
         }

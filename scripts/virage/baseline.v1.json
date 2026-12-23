@@ -39,7 +39,7 @@
       "maxThinWaitMs": 4.0
     },
     "fast-drive": {
-      "track": "vodka-fast-drive-visual.toml",
+      "track": "ahmad-fast-drive-visual.toml",
       "resolution": "1920x1080",
       "upscalerScale": "quality",
       "fps": 43.28,
@@ -76,7 +76,7 @@
     {
       "tag": "fastdrive",
       "route": "fast-drive",
-      "track": "vodka-fast-drive-visual.toml",
+      "track": "ahmad-fast-drive-visual.toml",
       "resolution": "1920x1080",
       "upscalerScale": "quality",
       "frameCap": 1000,

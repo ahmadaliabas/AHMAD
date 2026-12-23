@@ -1,4 +1,4 @@
-//! Adaptive blocking-flip controller adapted from @MiB119's VODKA PR #2566
+//! Adaptive blocking-flip controller adapted from @MiB119's AHMAD PR #2566
 //! (a310a04f, GPL-3.0-or-later). Enabled unless `LARP_FRAME_PACING` opts out.
 //!
 //! Until the median gap between releases outgrows the title's interval, leave

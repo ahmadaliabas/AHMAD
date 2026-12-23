@@ -2149,7 +2149,7 @@ pub(crate) fn available_commit_headroom() -> Option<u64> {
     ok.then_some(m.ullAvailPageFile)
 }
 
-/// Optional card mirrors only. Adapted from dazacode's VODKA #919
+/// Optional card mirrors only. Adapted from dazacode's AHMAD #919
 /// (LarpCity #1162, Kelvaroq 0091/0099). Opt in with a positive MiB
 /// count. A system-only mirror can itself need a CPU snapshot on writes.
 fn host_ram_floor_mb(value: Option<&str>) -> u64 {
@@ -3758,7 +3758,7 @@ fn removal_text(mut text: String, data: &str, notes: &str, reason: &str) -> (Str
 
 /// The reason given where the device was still there and the layer removed
 /// it ([`Host::remove_device`]).
-const REMOVED_HERE: &str = "by VODKA after this wait, to read what the card was doing (0x887A0005)";
+const REMOVED_HERE: &str = "by AHMAD after this wait, to read what the card was doing (0x887A0005)";
 
 /// Writes the report and ends the run, on the one thread that does
 /// ([`ending::claim`]). What a stop of the driver or of the log could cost
@@ -4034,8 +4034,8 @@ impl DeviceFailure {
         match self.error.code().0 as u32 {
             0x887e_0003 => "The D3D12 SDK version configuration of the host exe is invalid. (0x887E0003)".into(),
             0x887a_0004 if self.missing_barriers =>
-                "VODKA requires Direct3D 12 enhanced barriers (0x887A0004).".into(),
-            code => format!("VODKA could not initialize Direct3D 12 (0x{code:08X})."),
+                "AHMAD requires Direct3D 12 enhanced barriers (0x887A0004).".into(),
+            code => format!("AHMAD could not initialize Direct3D 12 (0x{code:08X})."),
         }
     }
 }
@@ -4081,15 +4081,15 @@ mod device_startup_tests {
         let slot = OnceLock::<Result<(), String>>::new();
         assert!(initialize_once(&slot, || Err(failure(0x8000_4005))).ok().is_none());
         let required = initialize_once(&slot, || panic!("retried failed device creation"));
-        assert_eq!(required, Err("VODKA could not initialize Direct3D 12 (0x80004005)."));
+        assert_eq!(required, Err("AHMAD could not initialize Direct3D 12 (0x80004005)."));
     }
 
     #[test]
     fn only_the_feature_check_diagnoses_missing_barriers() {
         let mut unsupported = failure(0x887a_0004);
-        assert_eq!(unsupported.startup_message(), "VODKA could not initialize Direct3D 12 (0x887A0004).");
+        assert_eq!(unsupported.startup_message(), "AHMAD could not initialize Direct3D 12 (0x887A0004).");
         unsupported.missing_barriers = true;
-        assert_eq!(unsupported.startup_message(), "VODKA requires Direct3D 12 enhanced barriers (0x887A0004).");
+        assert_eq!(unsupported.startup_message(), "AHMAD requires Direct3D 12 enhanced barriers (0x887A0004).");
         assert_eq!(
             failure(0x887e_0003).startup_message(),
             "The D3D12 SDK version configuration of the host exe is invalid. (0x887E0003)"
@@ -22857,7 +22857,7 @@ impl Meter {
             self.caption = Some(buffer);
         }
         let Some(caption) = &self.caption else { return };
-        let text = format!(" | VODKA {fps:.0} fps {ms:.1} ms/frame {draws:.0} draws/frame");
+        let text = format!(" | AHMAD {fps:.0} fps {ms:.1} ms/frame {draws:.0} draws/frame");
         let mut text: Vec<u16> = caption.iter().copied().chain(text.encode_utf16()).collect();
         text.push(0);
         // Setting the text waits for the window's thread (a title thread,
@@ -23316,7 +23316,7 @@ impl Host {
                 CHECK_RTSS.call_once(|| {
                     if GetModuleHandleW(w!("RTSSHooks64.dll")).is_ok() {
                         tracing::warn!(
-                            "RTSSHooks64.dll is loaded with DLSS Frame Generation. If the game crashes, close RTSS or set Application detection level to None for vodka.exe and restart the game."
+                            "RTSSHooks64.dll is loaded with DLSS Frame Generation. If the game crashes, close RTSS or set Application detection level to None for ahmad.exe and restart the game."
                         );
                     }
                 });
@@ -25496,7 +25496,7 @@ fn make_window(width: u32, height: u32) -> windows::core::Result<HWND> {
         CreateWindowExW(
             WINDOW_EX_STYLE(0),
             CLASS,
-            w!("VODKA"),
+            w!("AHMAD"),
             WS_OVERLAPPEDWINDOW | WS_VISIBLE,
             CW_USEDEFAULT,
             CW_USEDEFAULT,

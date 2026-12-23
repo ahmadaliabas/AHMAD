@@ -18,15 +18,15 @@ param(
     [Parameter(Mandatory)][string]$DlssDir,
     [Parameter(Mandatory)][ValidatePattern('^[0-9a-f]{64}$')][string]$RuntimeSha256,
     [Parameter(Mandatory)][ValidateSet('A','A2','B')][string]$Role,
-    [ValidateSet('vodka-gate','vodka-rain-gate','vodka-visual-gate',
-                 'vodka-fast-drive-visual','vodka-visual-all-zones')][string]$Track = 'vodka-gate',
+    [ValidateSet('ahmad-gate','ahmad-rain-gate','ahmad-visual-gate',
+                 'ahmad-fast-drive-visual','ahmad-visual-all-zones')][string]$Track = 'ahmad-gate',
     [string]$RunsDir = 'F:\Temp\virage-runs',
     [switch]$CaptureVisuals,
     [switch]$CaptureVideo
 )
 $ErrorActionPreference = 'Stop'
 if ($CaptureVisuals.IsPresent -ne $CaptureVideo.IsPresent) { throw 'Use both capture switches together.' }
-if (Get-Process 'vodka*','larp*' -ErrorAction SilentlyContinue) { throw 'Active session. Collection cancelled.' }
+if (Get-Process 'ahmad*','larp*' -ErrorAction SilentlyContinue) { throw 'Active session. Collection cancelled.' }
 $parent = Join-Path ([IO.Path]::GetFullPath($RunsDir)) ([guid]::NewGuid().ToString())
 if ($parent -notmatch '^F:\\') { throw 'Use private scratch on F:.' }
 $collector = Join-Path $PSScriptRoot 'visual-probe.py'

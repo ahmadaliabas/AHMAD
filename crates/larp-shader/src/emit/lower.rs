@@ -48,7 +48,7 @@ fn water_ray_accepted(s: &mut Shader, c: usize, id: V) -> V {
 }
 
 /// Raw-load predicate and scalar CBV discriminator for a masked t255 word.
-/// Adapted from lemonteaau's iceboerg00/larp-amd#209 via vodka-rdna 1d86ea3.
+/// Adapted from lemonteaau's iceboerg00/larp-amd#209 via ahmad-rdna 1d86ea3.
 /// Reading an image descriptor as a buffer can fault on Radeon. Preserve
 /// the original zero-stride CBV fallback on other adapters.
 fn heap_load_kind(s: &mut Shader, c: usize, stride: V, amd: bool) -> (V, V) {
@@ -1308,7 +1308,7 @@ fn natural_loop_nodes(p: &Program, rpo: &[usize], header: usize) -> Option<HashS
     Some(nodes)
 }
 
-/// Aintor (vodka-rdna #159) and cool_fox. A limit exit through the
+/// Aintor (ahmad-rdna #159) and cool_fox. A limit exit through the
 /// other arm continues with partial state, so this remains opt-in.
 fn plan_latches(
     p: &Program,
@@ -4865,7 +4865,7 @@ impl<'a> Lower<'a> {
     /// lane whose number differs in one bit, step by step; two host waves of 32 then exchange
     /// their halves' sums for the last addition. The high half of the result is lane 0's,
     /// which no `v_add_f16` writes.
-    /// Masked wave64 port from LarpCity #5857 and #5459 via lucasreis1, vodka-rdna #51.
+    /// Masked wave64 port from LarpCity #5857 and #5459 via lucasreis1, ahmad-rdna #51.
     /// On a host wave of 64 lanes where not every lane runs, the lanes that are elsewhere
     /// count as the console's do (it masks them to +0): a partner's partial sum is read from
     /// the first lane there is of the partner's run of lanes, and is +0 without one. Two host
@@ -6515,7 +6515,7 @@ impl<'a> Lower<'a> {
     }
 
     /// `f` as an f16 in the low bits, rounded toward zero (`rtz`) or to nearest even.
-    /// Keeps VODKA's 1-op `FAST_FP` `legacyF32ToF16` fast path when `fast_fp()` is on;
+    /// Keeps AHMAD's 1-op `FAST_FP` `legacyF32ToF16` fast path when `fast_fp()` is on;
     /// otherwise uses [`Self::f16_short`] (19-24 ops, bit-exact) when `LARP_F16_NATIVE`
     /// is live (default), or [`Self::f16_emulated`] (43 ops) when `LARP_F16_NATIVE=0`.
     fn f16_bits(&mut self, f: V, rtz: bool, kind: &str, exact: bool) -> V {

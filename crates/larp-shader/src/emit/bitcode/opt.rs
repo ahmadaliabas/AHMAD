@@ -2381,7 +2381,7 @@ impl Module {
     /// the same level clamp and sampler bias.
     ///
     /// Nothing changes unless all four reads have this shape. Adapted from
-    /// @rison1337's VODKA #1566.
+    /// @rison1337's AHMAD #1566.
     fn road_normal_gradients(&mut self) -> bool {
         let Some(&sample) = self.func_ids.get("dx.op.sample.f32") else {
             return false;
@@ -15982,9 +15982,9 @@ mod pr3145_tests {
             .collect()
     }
 
-    // Adapted from hodenbaer's ped_searches fixture in skuza-oss/vodka#1489
+    // Adapted from hodenbaer's ped_searches fixture in skuza-oss/ahmad#1489
     // (44b30536e3cb58bc90af7e2ae3f7816ff3a7c020). AMD skinning issue:
-    // LeagueRaINi (larp-amd#1026) and VGLALALA (vodka#1162).
+    // LeagueRaINi (larp-amd#1026) and VGLALALA (ahmad#1162).
     const PED_VELOCITY: u64 = 0xdd24_ff46_af3a_e6ee;
 
     // The loop and the later write request identical non-uniform handles.

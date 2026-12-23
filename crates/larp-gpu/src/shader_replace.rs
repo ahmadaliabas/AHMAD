@@ -4,7 +4,7 @@
 //! The folder ([`folder`]) is `LARP_SHADER_REPLACE=<folder>` when that is
 //! set, else the first that exists of `shader-replace` in the executable's
 //! folder (a distribution's layout) and `..\..\shader-replace` from it (the
-//! build tree: the executable is `target\<target>\<profile>\vodka.exe`,
+//! build tree: the executable is `target\<target>\<profile>\ahmad.exe`,
 //! and the build compiles the replacements into `target\shader-replace`).
 //! `larp run` and `translate` stop at their start, with the folders
 //! they looked for, when none is found or it cannot be read ([`open`]):
@@ -344,7 +344,7 @@ impl File {
 // system memory on Blackwell with the 616-620 Windows drivers (#552, #576).
 const SHADOW: ReplacementKey = (ReplacementHash(0x191e_caed_66ee_a3b1), "compute");
 
-// iws322112 via lucasreis1 (vodka-rdna #51) and m0rsec (VODKA #1192,
+// iws322112 via lucasreis1 (ahmad-rdna #51) and m0rsec (AHMAD #1192,
 // RX 7900 GRE on RADV). The portable CS_FormulaOperation uses the
 // null slot and shared constant-buffer view from view_heap_layout.hlsli.
 const FACE_RIG: ReplacementKey = (ReplacementHash(0x0aa7_9340_9479_4dbf), "compute");
@@ -726,9 +726,9 @@ fn read(dir: &Path, bundled: bool) -> Result<Replacements, String> {
     if !legacy.is_empty() {
         return Err(format!(
             "Incompatible lighting-tile shaders: pre-v0.9.0 shaders use an 8-bit tile layout. \
-             This v0.9.0+ vodka.exe uses a 9-bit wide-tile layout. Mixing them causes horizontal \
-             shadow striping and broken lighting. Restore vodka.exe and shader-replace/ together \
-             from the same complete VODKA release. Folder {}. Affected files: {}",
+             This v0.9.0+ ahmad.exe uses a 9-bit wide-tile layout. Mixing them causes horizontal \
+             shadow striping and broken lighting. Restore ahmad.exe and shader-replace/ together \
+             from the same complete AHMAD release. Folder {}. Affected files: {}",
             dir.display(), legacy.join(", ")
         ));
     }
@@ -902,7 +902,7 @@ fn read(dir: &Path, bundled: bool) -> Result<Replacements, String> {
         tracing::warn!(
             file = %file.path.display(),
             "shader replacement refused: {why}. \
-             Using the translation. Reinstall with VODKA-Setup.exe or extract the full vodka-win64.zip."
+             Using the translation. Reinstall with AHMAD-Setup.exe or extract the full ahmad-win64.zip."
         );
         false
     });
@@ -1988,7 +1988,7 @@ mod tests {
 
     fn packaged_dir() -> std::path::PathBuf {
         std::env::var_os("LARP_SHADER_REPLACE").map(std::path::PathBuf::from).unwrap_or_else(|| {
-            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../dist/vodka-win64/shader-replace")
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../dist/ahmad-win64/shader-replace")
         })
     }
 
@@ -2003,13 +2003,13 @@ mod tests {
     // Real release fixtures stay outside the source tree. Check every
     // reader independently so a working writer check cannot mask a gap.
     #[test]
-    #[ignore = "set VODKA_LEGACY_SHADER_REPLACE_DIR to the v0.8.1 shader-replace folder"]
+    #[ignore = "set AHMAD_LEGACY_SHADER_REPLACE_DIR to the v0.8.1 shader-replace folder"]
     fn legacy_tile_pack_is_rejected_even_for_an_explicit_override() {
-        let dir = std::path::PathBuf::from(std::env::var_os("VODKA_LEGACY_SHADER_REPLACE_DIR").unwrap());
+        let dir = std::path::PathBuf::from(std::env::var_os("AHMAD_LEGACY_SHADER_REPLACE_DIR").unwrap());
         for bundled in [true, false] {
             let error = super::read(&dir, bundled).err().expect("legacy pack accepted");
             assert!(error.contains(&dir.display().to_string()));
-            assert!(error.contains("8-bit") && error.contains("9-bit") && error.contains("vodka.exe"));
+            assert!(error.contains("8-bit") && error.contains("9-bit") && error.contains("ahmad.exe"));
             assert!(error.contains("b8f3f7979d6bbc50.compute.dxil"));
             assert!(error.contains(super::SHADOW_OD_PATH));
             assert_eq!(error.matches(".compute.dxil").count(), 17, "{error}");

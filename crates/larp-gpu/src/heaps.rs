@@ -66,7 +66,7 @@ const MOST: u64 = 32 << 20;
 const STEP: u64 = 64 << 10;
 /// Let buffers made every frame keep reusing the spare under pressure.
 const SPARE_IDLE_MS: u64 = 5_000;
-/// VGLALALA's vodka-rdna 9cd83d07: one sweep interval past the budget.
+/// VGLALALA's ahmad-rdna 9cd83d07: one sweep interval past the budget.
 const OVER_BUDGET_IDLE_MS: u64 = 1_000;
 
 /// A heap's size for [`Kind::CardTilesFixed`]. Port of the standalone
@@ -341,7 +341,7 @@ pub(crate) fn card_free_mb() -> [Option<u64>; 3] {
     CARD_KINDS.map(|kind| POOLS[kind as usize].try_lock().ok().map(|p| free_mb(&p.heaps)))
 }
 
-// Adapted from iPixzl/larp's upload burst handling. Keep VODKA's
+// Adapted from iPixzl/larp's upload burst handling. Keep AHMAD's
 // independent heap kinds, variable sizes and card pressure policy.
 static GROWTH: [Mutex<()>; KINDS] = [const { Mutex::new(()) }; KINDS];
 // Foreground uploads and the speculative worker share one bounded gate.
@@ -928,7 +928,7 @@ fn card_spare_idle_ms(f: crate::cardmem::Figures, tight: bool) -> Option<u64> {
     }
 }
 
-// Adapted from hodenbaer's VODKA #1541. A pool that cannot grow may
+// Adapted from hodenbaer's AHMAD #1541. A pool that cannot grow may
 // still be able to serve the next allocation from its spare.
 fn trim_idle_spare(growth: Growth, empty: bool, empty_since: Option<u64>, now: u64, idle_ms: u64) -> bool {
     empty && growth.allowed(now) && empty_since.is_some_and(|since| now.saturating_sub(since) >= idle_ms)

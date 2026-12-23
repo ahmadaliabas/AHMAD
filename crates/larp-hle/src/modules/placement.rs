@@ -1344,11 +1344,11 @@ pub(crate) mod tests {
 
         // Each process reads the opt-in once. Exercise all settings without
         // changing the environment under other tests.
-        let Ok(expected) = std::env::var("VODKA_TEST_AUDIO_MMCSS") else {
+        let Ok(expected) = std::env::var("AHMAD_TEST_AUDIO_MMCSS") else {
             for value in [None, Some("0"), Some("1")] {
                 let mut child = std::process::Command::new(std::env::current_exe().unwrap());
                 child.args(["--exact", std::thread::current().name().unwrap()])
-                    .env("VODKA_TEST_AUDIO_MMCSS", value.unwrap_or("0"))
+                    .env("AHMAD_TEST_AUDIO_MMCSS", value.unwrap_or("0"))
                     .env_remove("LARP_AUDIO_MMCSS");
                 if let Some(value) = value {
                     child.env("LARP_AUDIO_MMCSS", value);
@@ -1412,11 +1412,11 @@ pub(crate) mod tests {
         };
 
         // Isolate the cached mode and real process-wide policy from other tests.
-        let Ok(mode) = std::env::var("VODKA_TEST_PRIORITY_BOOST") else {
+        let Ok(mode) = std::env::var("AHMAD_TEST_PRIORITY_BOOST") else {
             for value in ["default", "off", "0", "title"] {
                 let mut child = std::process::Command::new(std::env::current_exe().unwrap());
                 child.args(["--exact", std::thread::current().name().unwrap()])
-                    .env("VODKA_TEST_PRIORITY_BOOST", value)
+                    .env("AHMAD_TEST_PRIORITY_BOOST", value)
                     .env("LARP_CORES", "free")
                     .env_remove("LARP_PRIORITY_BOOST");
                 if value != "default" {

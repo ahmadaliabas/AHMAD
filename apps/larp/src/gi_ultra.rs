@@ -1,4 +1,4 @@
-//! Ultra GI reflection ranges, adapted from aqu1nex (VODKA #533),
+//! Ultra GI reflection ranges, adapted from aqu1nex (AHMAD #533),
 //! Nerr/larp-nerr f73e22b and sov87's larp-rt-ultra.
 //! Each frame reset computes reciprocals of the three range lengths.
 //! The unused Ultra preset ships with three zero denominators.
@@ -6,7 +6,7 @@
 //! The same table says at which levels reflections are traced on half the grid. Full-detail
 //! reflections (`full_reflections`) take that one choice of Ultra's for the levels below it:
 //! no other cost of Ultra's, no code of the title's and no shader changed. The switches were
-//! found by Beer and came by way of larp-more-better and @freyandere (VODKA #5090).
+//! found by Beer and came by way of larp-more-better and @freyandere (AHMAD #5090).
 
 pub(super) const BUILD: &str = "b99f876b74d4a77f03af5f878223b27bd647b5c35a79d5decd9f716504239e93";
 pub(super) const TABLE: u32 = 0x06b4_d760;

@@ -18,7 +18,7 @@ import './saves.css'
 export { confirmSaveImport } from './saves/confirm'
 
 // The data folders this launcher used before, newest first.
-const FOLDERS_KEY = 'vodka-data-folders'
+const FOLDERS_KEY = 'ahmad-data-folders'
 
 function formerFolders(): string[] {
   try {

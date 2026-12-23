@@ -145,7 +145,7 @@ impl Hasher for KeyHasher {
 }
 
 // A growing map only stalls readers of the same shard. Adapted from
-// @fantastic-candy (skuza-oss/vodka#2181) for the batched writer.
+// @fantastic-candy (skuza-oss/ahmad#2181) for the batched writer.
 const SHARD_BITS: u32 = 4;
 const INDEX_SHARDS: usize = 1 << SHARD_BITS;
 type IndexMap = HashMap<Key, Loc, BuildHasherDefault<KeyHasher>>;

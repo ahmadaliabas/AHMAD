@@ -2925,7 +2925,7 @@ fn in_structure_memory(at: u64) -> bool {
 }
 
 /// Radeon can hang while tracing a top level that is still waiting
-/// for its first build (vodka-rdna 48c2cb4, SousaTrashBin 747eec1).
+/// for its first build (ahmad-rdna 48c2cb4, SousaTrashBin 747eec1).
 /// Other adapters retain the existing empty-TLAS fallback by default.
 fn drop_unbuilt() -> bool {
     crate::vendor::policy().drop_unbuilt_rt
@@ -3551,7 +3551,7 @@ fn block_counts() -> (u64, u64, u64, u64) {
 //
 // A descriptor can keep the same GPU VA through many builds. Publish its
 // complete owner only at retirement, for first builds, rebuilds and copies.
-// Adapted from VGLALALA/vodka-rdna 9cd83d07 and VODKA #1568.
+// Adapted from VGLALALA/ahmad-rdna 9cd83d07 and AHMAD #1568.
 
 #[derive(Clone)]
 struct Shown {
@@ -5143,8 +5143,8 @@ fn fast_trace_flags(top: bool, flags: u32) -> u32 {
     }
 }
 
-/// Adapted from iceboerg00/larp-amd 5414ec2 via VGLALALA/vodka-rdna 6b35050
-/// and VGLALALA's VODKA #1160.
+/// Adapted from iceboerg00/larp-amd 5414ec2 via VGLALALA/ahmad-rdna 6b35050
+/// and VGLALALA's AHMAD #1160.
 /// DXR forbids adding compaction to a source built without it. Dropping
 /// it on Radeon can lose compacted copies, so rebuild on either mismatch
 /// with the flags already sized in `size_job`.
@@ -5181,7 +5181,7 @@ fn compactable_after_build(flags: u32, updating: bool, prev_compactable: bool) -
     if updating { prev_compactable } else { flags & ALLOW_COMPACTION != 0 }
 }
 
-// Tequila v0.2.0 (vaststudios, VODKA #669). Only allocate for an actual size query.
+// Tequila v0.2.0 (vaststudios, AHMAD #669). Only allocate for an actual size query.
 // Remember allocation failure as well, so one batch attempts it at most once.
 fn compaction_buffer<T>(
     post: &std::cell::OnceCell<Option<T>>,

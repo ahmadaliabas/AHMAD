@@ -108,6 +108,11 @@ import './style.css'
 import './shell.css'
 import './redesign.css'
 import './brand-dawn.css'
+import '@fontsource/bebas-neue/400.css'
+import '@fontsource/cairo/arabic-400.css'
+import '@fontsource/cairo/arabic-700.css'
+import '@fontsource/cairo/arabic-900.css'
+import './ahmad.css'
 import { showRow, stepRow } from './pages/settings/selector'
 
 function wireEvents(): void {

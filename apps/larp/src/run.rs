@@ -749,7 +749,7 @@ mod tests {
             use std::sync::atomic::{AtomicUsize, Ordering};
             static NEXT: AtomicUsize = AtomicUsize::new(0);
             let nonce = NEXT.fetch_add(1, Ordering::Relaxed);
-            let dir = std::env::temp_dir().join(format!("vodka-title-{}-{nonce}", std::process::id()));
+            let dir = std::env::temp_dir().join(format!("ahmad-title-{}-{nonce}", std::process::id()));
             fs::create_dir(&dir).unwrap();
             Self(dir)
         }

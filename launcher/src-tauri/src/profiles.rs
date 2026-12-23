@@ -654,7 +654,7 @@ mod tests {
     }
 
     #[test]
-    fn copying_a_profile_preserves_edits_and_selecting_default_uses_vodka_defaults() {
+    fn copying_a_profile_preserves_edits_and_selecting_default_uses_ahmad_defaults() {
         let root = tempfile::tempdir().unwrap();
         let base = root.path();
         let mut config = Config::default();

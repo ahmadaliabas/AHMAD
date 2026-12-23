@@ -1,6 +1,6 @@
 ---
-name: vodka-cleanup
-description: "Reclaim disk space from completed VODKA builds and benchmark runs while preserving active work, evidence, caches and rollback."
+name: ahmad-cleanup
+description: "Reclaim disk space from completed AHMAD builds and benchmark runs while preserving active work, evidence, caches and rollback."
 ---
 
 # Clean completed work

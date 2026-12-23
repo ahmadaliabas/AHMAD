@@ -233,7 +233,7 @@ fn unique_directory(parent: &Path) -> Result<PathBuf> {
     let nonce = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)?
         .as_nanos();
-    let dir = parent.join(format!("vodka-manifest-{}-{nonce}", std::process::id()));
+    let dir = parent.join(format!("ahmad-manifest-{}-{nonce}", std::process::id()));
     fs::create_dir(&dir)?;
     Ok(dir)
 }
@@ -557,7 +557,7 @@ mod tests {
         use clap::Parser;
         let parse = |extra: &[&str]| {
             crate::Cli::try_parse_from(
-                ["vodka", "shader-manifest", "--check", "--out", "scratch", "--validated-cache", "file"]
+                ["ahmad", "shader-manifest", "--check", "--out", "scratch", "--validated-cache", "file"]
                     .into_iter()
                     .chain(extra.iter().copied()),
             )
@@ -566,7 +566,7 @@ mod tests {
         assert!(parse(&["--worker", "amd"]).is_ok());
         assert!(parse(&["--worker", "amd", "--validation-cache", "other"]).is_err());
         let cli = crate::Cli::try_parse_from([
-            "vodka", "shader-manifest", "--check", "--out", "scratch", "--validation-cache", "cache.bin",
+            "ahmad", "shader-manifest", "--check", "--out", "scratch", "--validation-cache", "cache.bin",
         ]).unwrap();
         assert!(matches!(cli.command, crate::Command::ShaderManifest {
             validation_cache: Some(path), ..

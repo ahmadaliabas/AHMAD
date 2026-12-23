@@ -5097,7 +5097,7 @@ mod tests {
     /// the run at once all get the same choice, a draw with a quad sample mask
     /// gets the translation's variant and the next one the base program again.
     #[test]
-    #[ignore = "set VODKA_ROAD_CDXIL to the title's d4f7cbbbf181e452 container and LARP_SHADER_REPLACE to the built folder"]
+    #[ignore = "set AHMAD_ROAD_CDXIL to the title's d4f7cbbbf181e452 container and LARP_SHADER_REPLACE to the built folder"]
     fn packaged_road_switches_by_sharpness_and_quad_mask_with_one_cache() {
         const CHILD: &str = "LARP_TEST_ROAD_SWITCH";
         let dir = std::env::temp_dir().join(format!("larp-road-{}", std::process::id()));
@@ -5129,7 +5129,7 @@ mod tests {
         crate::shader_cache::use_shader_cache(std::env::var_os("LARP_TEST_ROAD_CACHE").unwrap().into());
         crate::shader_replace::open().unwrap();
         crate::sampler::ask_texture_sharpness(sharpness.parse().unwrap());
-        let bytes = std::fs::read(std::env::var_os("VODKA_ROAD_CDXIL").unwrap()).unwrap();
+        let bytes = std::fs::read(std::env::var_os("AHMAD_ROAD_CDXIL").unwrap()).unwrap();
         // The first lookups of the process, while one of them probes the card.
         assert_eq!(larp_shader::emit::view_heap_limit(), 0);
         let start = std::sync::Barrier::new(8);

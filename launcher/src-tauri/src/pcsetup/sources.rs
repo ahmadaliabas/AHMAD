@@ -46,7 +46,7 @@ pub fn find_saves(
     // contact another machine.
     let found = own_candidates(configs, launcher)
         .into_iter()
-        .map(|dir| (dir, "Another VODKA folder".to_owned()))
+        .map(|dir| (dir, "Another AHMAD folder".to_owned()))
         .chain(crate::platform::save_candidates());
     candidates.extend(found.filter(|(dir, _)| fixed_drive(dir)));
     collect_sources(current, candidates, extra)
@@ -97,10 +97,10 @@ fn releases(dir: &Path) -> Vec<PathBuf> {
             )
         })
         .filter(|(name, dir)| {
-            name.contains("vodka")
+            name.contains("ahmad")
                 || name.contains("larp")
                 || dir.join("launcher-config.json").is_file()
-                || dir.join("vodka.exe").is_file()
+                || dir.join("ahmad.exe").is_file()
         })
         .map(|(_, dir)| dir)
         .take(50)
@@ -241,16 +241,16 @@ mod tests {
             fs::write(slot.join("save"), b"story").unwrap();
         };
         let downloads = temp.path().join("downloads");
-        let launcher = downloads.join("vodka-new");
+        let launcher = downloads.join("ahmad-new");
         let current = launcher.join("data");
-        let nested = downloads.join("vodka-old/vodka/data");
+        let nested = downloads.join("ahmad-old/ahmad/data");
         let renamed = downloads.join("before/data");
         let chosen = temp.path().join("chosen");
         let unrelated = downloads.join("unrelated/data");
         for data in [&nested, &renamed, &chosen, &unrelated] {
             story(data);
         }
-        fs::write(downloads.join("before/vodka.exe"), b"").unwrap();
+        fs::write(downloads.join("before/ahmad.exe"), b"").unwrap();
         let config = temp.path().join("config");
         fs::create_dir(&config).unwrap();
         let json = serde_json::json!({ "paths": { "dataDir": chosen, "gameDir": "relative" } });
@@ -544,25 +544,25 @@ mod tests {
             save_layout::manifest("SARC0001", "", &["story"]),
         )
         .unwrap();
-        let vodka = temp.path().join("vodka");
-        let own = vodka.join(TITLE).join("saves").join("old");
+        let ahmad = temp.path().join("ahmad");
+        let own = ahmad.join(TITLE).join("saves").join("old");
         fs::create_dir_all(&own).unwrap();
 
         // Keep the test independent of any real saves under LOCALAPPDATA.
-        let found = collect_sources(&vodka, vec![(larp.clone(), "fixture".into())], None);
+        let found = collect_sources(&ahmad, vec![(larp.clone(), "fixture".into())], None);
         assert_eq!(found.len(), 1);
         assert_eq!(found[0].slots, 1);
 
-        let message = crate::save_import::import_saves(&larp, &vodka).unwrap();
+        let message = crate::save_import::import_saves(&larp, &ahmad).unwrap();
         assert!(message.contains("Imported 2"), "{message}");
         assert!(
-            vodka
+            ahmad
                 .join(TITLE)
                 .join("saves")
                 .join("0009000000000001")
                 .is_dir()
         );
-        let backups = fs::read_dir(vodka.join(TITLE))
+        let backups = fs::read_dir(ahmad.join(TITLE))
             .unwrap()
             .flatten()
             .filter(|e| e.file_name().to_string_lossy().starts_with("saves-backup-"))

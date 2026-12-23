@@ -228,7 +228,7 @@ pub(crate) const CLASS_CONE_MUL: u32 = 16384;
 
 static RX_9000: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
-// VGLALALA, vodka-rdna #76. Keep v0.7.0's default pass mask on the
+// VGLALALA, ahmad-rdna #76. Keep v0.7.0's default pass mask on the
 // reported RX 9070 and 9060 families. Don't infer it for unknown PCI IDs.
 fn rx_9000_device(vendor: u32, device: u32) -> bool {
     vendor == 0x1002 && matches!(device, 0x7550 | 0x7590)
@@ -317,7 +317,7 @@ fn lighting_override(value: Option<&str>) -> Option<bool> {
     }
 }
 
-/// Adapted from VGLALALA/vodka-rdna 91aa79c. Fast math can spread NaN/Inf
+/// Adapted from VGLALALA/ahmad-rdna 91aa79c. Fast math can spread NaN/Inf
 /// through indirect lighting on Radeon. A valid explicit mask still wins.
 fn shader_passes(value: Option<&str>, amd_fast: Option<&str>, amd: bool) -> u32 {
     let parsed = value
@@ -930,7 +930,7 @@ fn helper_at_entry_reads(value: Option<&str>, hash: u64) -> bool {
 const KILLS_GO_ON_ALL: [&str; 5] = ["1", "on", "all", "true", "yes"];
 const KILLS_GO_ON_NONE: [&str; 5] = ["0", "off", "none", "false", "no"];
 
-// VGLALALA, vodka-rdna #63 (v1.3.3, retained in v1.4.0). Keep this
+// VGLALALA, ahmad-rdna #63 (v1.3.3, retained in v1.4.0). Keep this
 // diagnostic opt-in until the driver and foliage comparisons are complete.
 const RDNA_DISCARD_PROGRAMS: [u64; 5] = [
     0x35df_f737_5942_8365,

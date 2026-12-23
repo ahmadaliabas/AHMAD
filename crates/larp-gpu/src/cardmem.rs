@@ -509,7 +509,7 @@ static PRESSURE: Mutex<(Pressure, Refusals, BudgetWindow)> =
     Mutex::new((Pressure::NEW, Refusals { budget: 0, space: 0 }, BudgetWindow::EMPTY));
 
 /// A brief spike or budget cut can be gone by the next summary (#1236, #1239).
-/// Adapted from hodenbaer's VODKA #1201 (1d8e69f1).
+/// Adapted from hodenbaer's AHMAD #1201 (1d8e69f1).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct BudgetWindow {
     world: observed::Window,
@@ -557,7 +557,7 @@ impl Refusals {
 /// A budget refusal while the pool is growing can be retried with more room.
 /// An allocation that did not fit the arena still needs relief. Use the actual
 /// increase, including the last step to the ceiling (adapted from Ki4o112's
-/// VODKA #1174 and #1199 for #962).
+/// AHMAD #1174 and #1199 for #962).
 fn shortage(refused: u64, space: u64, budget: u64, next_budget: Option<u64>) -> u64 {
     if next_budget.is_some_and(|next| next > budget) { space } else { refused }
 }
@@ -842,7 +842,7 @@ impl Look {
         self.figures = figures;
     }
 
-    /// Adapted from Testgithub-cpu's VODKA #1377 and VGLALALA's vodka-rdna
+    /// Adapted from Testgithub-cpu's AHMAD #1377 and VGLALALA's ahmad-rdna
     /// 9cd83d07. Only a real budget overrun asks for level 4 without refusals.
     fn pressure(&self) -> CardPressure {
         let Some(f) = pressure_figures(self.figures) else { return CardPressure::Unknown };
@@ -984,7 +984,7 @@ fn upscaler_on() -> bool {
 /// Start checking for stranded texture memory once sampled use passes the
 /// legacy placement cap, or sooner if the card is within 256 MiB of its target.
 /// A copy can still spill earlier because [`may_place`] also counts the
-/// request and placements since the sample. Adapted from Arkenoz's VODKA #1008.
+/// request and placements since the sample. Adapted from Arkenoz's AHMAD #1008.
 pub(crate) fn compaction_threshold(f: Figures) -> u64 {
     compaction_threshold_for(f, upscaler_on())
 }

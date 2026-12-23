@@ -27,15 +27,15 @@ use crate::{
 const VERSION: &str = "0.7.3.post1";
 const PACKAGE: &str = "virage-v0.7.3.post1-win-x64";
 // Built from audited VIrage v0.7.3 source (commit 051e97ea + shutdown/warmup fixes)
-// and hosted directly on VODKA's own GitHub / git.gtahub.st releases.
+// and hosted directly on AHMAD's own GitHub / git.gtahub.st releases.
 const SHA256: &str = "6cf62eefc08fa4f4b754e2d645f490c2cffeb32c93f35244c0749e9d197d1423";
 
 fn download_urls(version: &str) -> [String; 3] {
     let asset = format!("{PACKAGE}.zip");
     [
-        format!("https://github.com/skuza-oss/vodka/releases/download/v{version}/{asset}"),
-        format!("https://git.gtahub.st/skuza/vodka/releases/download/v{version}/{asset}"),
-        format!("https://github.com/skuza-oss/vodka/releases/latest/download/{asset}"),
+        format!("https://github.com/skuza-oss/ahmad/releases/download/v{version}/{asset}"),
+        format!("https://git.gtahub.st/skuza/ahmad/releases/download/v{version}/{asset}"),
+        format!("https://github.com/skuza-oss/ahmad/releases/latest/download/{asset}"),
     ]
 }
 const DISTURBED: &str = "Benchmark was disturbed by background load or window focus loss.";
@@ -121,7 +121,7 @@ struct Metadata {
     status: String,
     message: Option<String>,
     settings: Values,
-    vodka: String,
+    ahmad: String,
     virage: String,
     adapter: Option<String>,
 }
@@ -204,7 +204,7 @@ fn read_json<T: serde::de::DeserializeOwned>(path: &Path) -> Option<T> {
 fn write_metadata(dir: &Path, meta: &Metadata) -> Result<()> {
     let mut json = serde_json::to_vec_pretty(meta)?;
     json.push(b'\n');
-    settings::atomic_write(&dir.join("vodka.json"), &json)
+    settings::atomic_write(&dir.join("ahmad.json"), &json)
 }
 
 fn report<T: serde::de::DeserializeOwned>(dir: &Path) -> Option<T> {
@@ -248,7 +248,7 @@ pub fn overview(base: &Path, control: &Control, cache_dir: &Path) -> Overview {
     let mut runs: Vec<_> = directories(&base.join("benchmarks"))
         .into_iter()
         .filter_map(|path| {
-            let mut meta: Metadata = read_json(&path.join("vodka.json"))?;
+            let mut meta: Metadata = read_json(&path.join("ahmad.json"))?;
             let saved = report::<Report>(&path);
             if !active && meta.status == "running" {
                 meta.status = "interrupted".to_owned();
@@ -301,7 +301,7 @@ pub fn run_directory(base: &Path, id: &str) -> Result<PathBuf> {
         );
     }
     ensure!(
-        crate::mods::metadata(&dir.join("vodka.json"))?.is_some_and(|m| m.is_file()),
+        crate::mods::metadata(&dir.join("ahmad.json"))?.is_some_and(|m| m.is_file()),
         "Missing benchmark metadata"
     );
     Ok(dir)
@@ -344,7 +344,7 @@ fn install(base: &Path, cancel: &CancellationToken) -> Result<Option<PathBuf>> {
         .read_timeout(Duration::from_secs(10))
         .timeout(Duration::from_secs(900))
         .user_agent(format!(
-            "VODKA-Launcher/{}",
+            "AHMAD-Launcher/{}",
             crate::updater::CURRENT_VERSION
         ))
         .build()?;
@@ -785,7 +785,7 @@ pub fn run(
                 status: "running".into(),
                 message: None,
                 settings: snapshot,
-                vodka: crate::updater::CURRENT_VERSION.to_owned(),
+                ahmad: crate::updater::CURRENT_VERSION.to_owned(),
                 virage: VERSION.to_owned(),
                 adapter: adapter.clone(),
             };
@@ -901,7 +901,7 @@ mod tests {
                     status: "running".into(),
                     message: None,
                     settings: Values::new(),
-                    vodka: "test".into(),
+                    ahmad: "test".into(),
                     virage: VERSION.into(),
                     adapter: None,
                 };
@@ -973,7 +973,7 @@ mod tests {
                     status: "running".into(),
                     message: None,
                     settings: Values::new(),
-                    vodka: "test".into(),
+                    ahmad: "test".into(),
                     virage: VERSION.into(),
                     adapter: None,
                 };
@@ -1000,7 +1000,7 @@ mod tests {
         fs::create_dir_all(&run).unwrap();
         for other in [base.path().join("foo"), base.path().join("benchmarks/a/b")] {
             fs::create_dir_all(&other).unwrap();
-            fs::write(other.join("vodka.json"), "{}").unwrap();
+            fs::write(other.join("ahmad.json"), "{}").unwrap();
         }
         for drive in 'A'..='Z' {
             assert!(run_directory(base.path(), &format!(r"{drive}:\x")).is_err());
@@ -1009,7 +1009,7 @@ mod tests {
             assert!(run_directory(base.path(), id).is_err());
             assert!(delete_run(base.path(), id, &control).is_err());
         }
-        fs::write(run.join("vodka.json"), "{}").unwrap();
+        fs::write(run.join("ahmad.json"), "{}").unwrap();
         for id in [
             "run-1/",
             "run-1/.",
@@ -1106,14 +1106,14 @@ mod tests {
             status: "running".into(),
             message: None,
             settings: Values::new(),
-            vodka: "test".into(),
+            ahmad: "test".into(),
             virage: VERSION.into(),
             adapter: None,
         };
         let mut runner = Command::new("cmd.exe");
         runner.args(["/C", "exit", "1"]);
         execute_run(runner, &cancel, dir.path(), &mut meta).unwrap();
-        let saved: Metadata = read_json(&dir.path().join("vodka.json")).unwrap();
+        let saved: Metadata = read_json(&dir.path().join("ahmad.json")).unwrap();
         assert_eq!(saved.status, "cancelled");
         assert!(saved.message.is_none());
     }
@@ -1128,7 +1128,7 @@ mod tests {
         let mut runner = Command::new("virage.exe");
         let snapshot = settings_for_run(
             &mut runner,
-            Command::new("vodka.exe").env("LARP_XESS_FG", "3"),
+            Command::new("ahmad.exe").env("LARP_XESS_FG", "3"),
             &config,
             &values,
             &overrides,
@@ -1147,7 +1147,7 @@ mod tests {
         let mut runner = Command::new("virage.exe");
         let snapshot = settings_for_run(
             &mut runner,
-            &Command::new("vodka.exe"),
+            &Command::new("ahmad.exe"),
             &config,
             &values,
             &overrides,
@@ -1160,7 +1160,7 @@ mod tests {
 
     #[test]
     fn the_core_arguments_reach_virage_without_the_title_arguments() {
-        let mut play = Command::new("vodka.exe");
+        let mut play = Command::new("ahmad.exe");
         play.args([
             "run",
             "game.exe",

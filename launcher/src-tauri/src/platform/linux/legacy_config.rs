@@ -108,8 +108,8 @@ pub(crate) fn candidate(base: &Path) -> Result<Option<PathBuf>> {
     }
     let dir = Environment::capture().xdg("XDG_CONFIG_HOME", ".config")?;
     for path in [
-        dir.join("vodka/launcher.json"),
-        dir.join("app.skuza.vodka/launcher-config.json"),
+        dir.join("ahmad/launcher.json"),
+        dir.join("app.skuza.ahmad/launcher-config.json"),
     ] {
         if path.try_exists()? {
             return Ok(Some(path));
@@ -205,8 +205,8 @@ mod tests {
         let c = parse_legacy_settings(
             br#"{
                 "game":"/games/title",
-                "data":"/data/vodka",
-                "cache":"/cache/vodka",
+                "data":"/data/ahmad",
+                "cache":"/cache/ahmad",
                 "wine":"/usr/bin/wine",
                 "proton":"/opt/ge-proton",
                 "fsr":"/opt/fsr",
@@ -221,8 +221,8 @@ mod tests {
         )
         .unwrap();
         assert_eq!(c.paths.game_dir, Path::new("/games/title"));
-        assert_eq!(c.paths.data_dir, Path::new("/data/vodka"));
-        assert_eq!(c.paths.cache_dir, Path::new("/cache/vodka"));
+        assert_eq!(c.paths.data_dir, Path::new("/data/ahmad"));
+        assert_eq!(c.paths.cache_dir, Path::new("/cache/ahmad"));
         assert_eq!(c.linux.wine, Path::new("/usr/bin/wine"));
         assert_eq!(c.linux.proton, Path::new("/opt/ge-proton"));
         assert_eq!(c.linux.fsr, Path::new("/opt/fsr"));

@@ -5,9 +5,9 @@
 //! describing its host pipeline (`HostPipeline::new`) to learn that name.
 //!
 //! Ported from LarpCity (`gamingwithhomie69/larpcity` `pipeline/manifest.rs`,
-//! GPL-3.0-or-later) and adapted to VODKA's shader-cache identity and runtime
+//! GPL-3.0-or-later) and adapted to AHMAD's shader-cache identity and runtime
 //! switches. Per-identity storage adapted from wh0am-i
-//! (skuza-oss/vodka#1314).
+//! (skuza-oss/ahmad#1314).
 //!
 //! A blob's name is a hash of the host description, which follows from the
 //! title pipeline's key only for one build of everything between them: the
@@ -200,7 +200,7 @@ const RUNTIME_ONLY: &[&str] = &[
     "LARP_SEND_AS_PREPARED_MIN_WEIGHT",
     "LARP_SEND_AS_PREPARED_MAX_INFLIGHT",
     "LARP_DEFER_CLOSE",
-    "VODKA_BATCH_DETILE",
+    "AHMAD_BATCH_DETILE",
     "LARP_SYNC_LOG",
     "LARP_NV_COMPILER_PRIO",
     "LARP_THROTTLE_NV_COMPILER",

@@ -201,7 +201,7 @@ mod tests {
     #[test]
     fn observed_mib_matches_the_runtime_cap() {
         // The cap and settings source are process-wide OnceLocks.
-        const CHILD: &str = "VODKA_TEST_OBSERVED_MIB";
+        const CHILD: &str = "AHMAD_TEST_OBSERVED_MIB";
         if let Ok(expected) = std::env::var(CHILD) {
             observe_settings(Path::new("settings.ini"), || Some(BTreeMap::new()));
             let settings = vram_settings((1920, 1080)).unwrap();

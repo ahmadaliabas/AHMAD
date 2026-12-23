@@ -1,5 +1,5 @@
 //! Release guard for v0.7.2 (eeb86ae). Run after building larp with the release DXC.
-//! Set VODKA_SHADER_REPLACE_DIR to check a staged package instead of the build tree.
+//! Set AHMAD_SHADER_REPLACE_DIR to check a staged package instead of the build tree.
 //! Before building, use `-- --skip shipped_replacements` to check just the source invariants.
 //! A new executable still changes the manifest identity. These checks guard the
 //! formats and key inputs, not actual driver acceptance or a warm launch.
@@ -266,11 +266,11 @@ fn sha256(dir: &Path, names: &[String]) -> Vec<String> {
             "-NonInteractive",
             "-Command",
             r#"$ErrorActionPreference = 'Stop'
-            foreach ($name in $env:VODKA_HASH_FILES.Split('|')) {
+            foreach ($name in $env:AHMAD_HASH_FILES.Split('|')) {
                 (Get-FileHash -LiteralPath $name -Algorithm SHA256).Hash.ToLowerInvariant()
             }"#,
         ])
-        .env("VODKA_HASH_FILES", names.join("|"))
+        .env("AHMAD_HASH_FILES", names.join("|"))
         .output()
         .unwrap();
     #[cfg(not(windows))]
@@ -296,14 +296,14 @@ fn sha256(dir: &Path, names: &[String]) -> Vec<String> {
 
 #[test]
 fn shipped_replacements() {
-    let package = std::env::var_os("VODKA_SHADER_REPLACE_DIR");
+    let package = std::env::var_os("AHMAD_SHADER_REPLACE_DIR");
     let dir = package
         .as_ref()
         .map(PathBuf::from)
         .unwrap_or_else(|| repo().join("target/shader-replace"));
     assert!(
         dir.is_dir(),
-        "missing {}: build larp first or set VODKA_SHADER_REPLACE_DIR to a staged shader-replace folder",
+        "missing {}: build larp first or set AHMAD_SHADER_REPLACE_DIR to a staged shader-replace folder",
         dir.display()
     );
     let expected: BTreeMap<_, _> = SHA256SUMS
@@ -370,7 +370,7 @@ fn shipped_replacements() {
 // replacement shaders, and the 5 PR #2460 (#1601) shadow-tile tracers with
 // Windows SDK 10.0.26100.0 DXC. Added d4f7cbbbf181e452.pixel.dxil
 // (the concrete road, #4431) with the same DXC. Other files come from
-// the published vodka-win64.zip (SHA-256
+// the published ahmad-win64.zip (SHA-256
 // 1409b689d96a380bb0b36298226e581eb538212732ccae8a753325f211e23760).
 const SHA256SUMS: &str = "\
 4acb8c74c1ef58f8ac8c932005b8ff78b2d35c4418c2f721c3e4a527318206ff  002e93a6cc2aa355.compute.dxil
