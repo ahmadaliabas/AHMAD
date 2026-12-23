@@ -19,7 +19,7 @@ KEEP_FILES = {
     'LICENSE',
     'crates/larp-gpu/src/shader_cache.rs',
 }
-KEEP_PREFIXES = ('crates/larp-shader/', 'docs/history.md', 'docs/readme-original.md')
+KEEP_PREFIXES = ('crates/larp-shader/', 'shaders/', 'docs/history.md', 'docs/readme-original.md')
 # Text that must still point upstream: runtime packages and benchmark tools.
 KEEP_TEXT = [
     'skuza-oss/vodka-runtimes',
