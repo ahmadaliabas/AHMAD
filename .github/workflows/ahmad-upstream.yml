@@ -148,6 +148,7 @@ jobs:
         shell: powershell
         run: |
           npm install --global pnpm@10.28.0
+          choco install nsis -y --no-progress
           rustup show
       - name: Build
         shell: powershell
@@ -155,14 +156,14 @@ jobs:
           # The compiled shader pack's fingerprint depends on this machine's dxc;
           # pin what it produced and package again.
           try {
-            .\scripts\build-release.ps1 -SkipInstaller
+            .\scripts\build-release.ps1
           } catch {
             $m = [regex]::Match($_.Exception.Message, 'compiled shader-replace \(([0-9a-f]{64})\)')
             if (-not $m.Success) { throw }
             $pc = 'launcher\src-tauri\src\pcsetup.rs'
             (Get-Content -Raw $pc) -replace 'const SHADER_PACK_SHA256: &str = "[0-9a-f]{64}";', "const SHADER_PACK_SHA256: &str = `"$($m.Groups[1].Value)`";" |
               Set-Content -NoNewline -Encoding utf8 $pc
-            .\scripts\build-release.ps1 -SkipInstaller -AllowDirty
+            .\scripts\build-release.ps1 -AllowDirty
           }
       - name: Publish
         shell: pwsh
@@ -173,4 +174,4 @@ jobs:
           if (-not $zip) { $zip = Get-ChildItem dist -Filter '*.zip' | Select-Object -First 1 }
           if ($zip.Name -ne 'ahmad-win64.zip') { Copy-Item $zip.FullName dist/ahmad-win64.zip }
           $notes = "تحديث AHMAD $env:VERSION`n`n- تحسينات بالأداء والثبات وإصلاحات للعبة."
-          gh release create "v$env:VERSION" dist/ahmad-win64.zip dist/SHA256SUMS.txt --title "AHMAD $env:VERSION" --notes $notes
+          gh release create "v$env:VERSION" dist/ahmad-win64.zip dist/AHMAD-Setup.exe dist/SHA256SUMS.txt --title "AHMAD $env:VERSION" --notes $notes

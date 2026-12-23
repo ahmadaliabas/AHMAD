@@ -1,4 +1,4 @@
-; AHMAD per-user Windows installer (NSIS 3.x / MUI2)
+﻿; AHMAD per-user Windows installer (NSIS 3.x / MUI2)
 ; Built by scripts\build-release.ps1 with:
 ;   /DVERSION=x.y.z /DPAYLOAD=<staged-ahmad-win64-dir> /DICON=<icon.ico> /DOUTFILE=<AHMAD-Setup.exe>
 ;
@@ -23,14 +23,14 @@ Unicode True
 !endif
 
 !define APP_NAME "AHMAD"
-!define PUBLISHER "skuza-oss"
-!define WEBSITE "https://ahmad.build/"
+!define PUBLISHER "Ahmad"
+!define WEBSITE "https://github.com/ahmadaliabas/AHMAD"
 !define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}"
 !define APP_KEY "Software\${APP_NAME}"
 
 Name "${APP_NAME} ${VERSION}"
 OutFile "${OUTFILE}"
-InstallDir "$LOCALAPPDATA\${APP_NAME}"
+InstallDir "$LOCALAPPDATA\Programs\${APP_NAME}"
 InstallDirRegKey HKCU "${APP_KEY}" "InstallDir"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
@@ -41,10 +41,10 @@ ShowUnInstDetails show
 !define MUI_ABORTWARNING
 !define MUI_ICON "${ICON}"
 !define MUI_UNICON "${ICON}"
-!define MUI_WELCOMEPAGE_TITLE "Install ${APP_NAME} ${VERSION}"
-!define MUI_WELCOMEPAGE_TEXT "This wizard installs ${APP_NAME} and its launcher into your user folder (no administrator rights needed).$\r$\n$\r$\nAfter installation, launch ${APP_NAME} from your Desktop or Start Menu shortcut to set up your files and start playing."
+!define MUI_WELCOMEPAGE_TITLE "تنصيب ${APP_NAME} ${VERSION}"
+!define MUI_WELCOMEPAGE_TEXT "راح ينصّب ${APP_NAME} ولانشره بمجلد المستخدم (ما يحتاج صلاحيات مدير).$\r$\n$\r$\nبعد التنصيب شغّل ${APP_NAME} من الاختصار على سطح المكتب، اختار مجلد اللعبة، وابدأ اللعب.$\r$\n$\r$\nللتواصل والدعم: t.me/ahmad1996p"
 !define MUI_FINISHPAGE_RUN "$INSTDIR\ahmad-launcher.exe"
-!define MUI_FINISHPAGE_RUN_TEXT "Launch ${APP_NAME}"
+!define MUI_FINISHPAGE_RUN_TEXT "شغّل ${APP_NAME}"
 !define MUI_FINISHPAGE_NOAUTOCLOSE
 
 !insertmacro MUI_PAGE_WELCOME
@@ -56,7 +56,7 @@ ShowUnInstDetails show
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_UNPAGE_FINISH
 
-!insertmacro MUI_LANGUAGE "English"
+!insertmacro MUI_LANGUAGE "Arabic"
 
 Section "Install" SecInstall
   SetOutPath "$INSTDIR"
