@@ -12,7 +12,7 @@ use std::path::Path;
 fn material_masks_square_the_specular_before_the_decode() {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../shaders/replace");
     if !dir.is_dir() {
-        return; // ahmad-rdna uses the release pack.
+        return; // vodka-rdna uses the release pack.
     }
     let text = std::fs::read_to_string(dir.join("f0c91b4d2578f5bf.compute.hlsl")).unwrap();
     for line in [

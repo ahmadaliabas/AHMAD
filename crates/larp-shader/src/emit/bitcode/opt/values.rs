@@ -10,14 +10,14 @@
 //! For Radeon cards (`emit::shader_opt`): `CS_ScreenProbes_ActivateRays`
 //! (39f0e9aeb156a61c) needed more registers than there are, and AMD's compiler
 //! kept the rest in memory: 1.6 ms a frame became 133 on an RX 6600 XT
-//! (skuza-oss/ahmad #2073).
+//! (skuza-oss/vodka #2073).
 //! On an RX 7900 GRE it went from 0.72 ms to under 0.12 with it, the
 //! frame 0.6 to 0.9 ms faster over eight alternated pairs, and wrote the same
 //! (larpcity/larp #6046).
 //!
 //! Ported from larpcity/larp #6596 (conewaffler, 0c35161f and 115fc66f, via
 //! vanya890; GPL-3.0-or-later), to this optimiser's merge walk.
-//! Adapted from soothad's eldavier888/ahmad@13e6cae via Neutralepflaume (#3586).
+//! Adapted from soothad's eldavier888/vodka@13e6cae via Neutralepflaume (#3586).
 
 mod audit;
 

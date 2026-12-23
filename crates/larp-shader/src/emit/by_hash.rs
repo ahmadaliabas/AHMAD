@@ -98,7 +98,7 @@ fn sun_tile_requested(value: Option<&str>) -> bool {
     value != Some("0")
 }
 
-// Private A/B for CS_TemporalResolve2_Water, adapted from PoolBoyVI's AHMAD #1285.
+// Private A/B for CS_TemporalResolve2_Water, adapted from PoolBoyVI's VODKA #1285.
 // The 3x3 temporal search uses all four projected taps even when only store zero
 // survives. Reuse the existing s96 (half = 1, full = 0). As in #1285, the
 // v_nop at 0x114 can set SCC before 0x118 replaces it. The next writer after
@@ -807,7 +807,7 @@ fn lowering_of(h: u64) -> Lowering {
 }
 
 /// Whether the classifiers use R32_UINT for packed tile flags. Adapted from
-/// VGLALALA/ahmad-rdna 6b35050 and iceboerg00/larp-amd 526e909. This loses
+/// VGLALALA/vodka-rdna 6b35050 and iceboerg00/larp-amd 526e909. This loses
 /// tiled shadows on RTX 5060, so only AMD uses it by default.
 pub fn classifier_uint() -> bool {
     static ASKED: std::sync::OnceLock<Option<bool>> = std::sync::OnceLock::new();
