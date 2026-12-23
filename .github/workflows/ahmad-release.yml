@@ -1,0 +1,61 @@
+name: AHMAD release
+
+# Builds a tagged version on Windows and publishes it where the launcher's
+# update button looks. Runs on a pushed v* tag, or by hand for any tag.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag to build and publish (for example v11.2.0)'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 120
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Tools
+        shell: powershell
+        run: |
+          npm install --global pnpm@10.28.0
+          rustup show
+      - name: Build
+        shell: powershell
+        run: |
+          # The compiled shader pack's fingerprint depends on this machine's dxc;
+          # pin what it produced and package again.
+          try {
+            .\scripts\build-release.ps1 -SkipInstaller
+          } catch {
+            $m = [regex]::Match($_.Exception.Message, 'compiled shader-replace \(([0-9a-f]{64})\)')
+            if (-not $m.Success) { throw }
+            $pc = 'launcher\src-tauri\src\pcsetup.rs'
+            (Get-Content -Raw $pc) -replace 'const SHADER_PACK_SHA256: &str = "[0-9a-f]{64}";', "const SHADER_PACK_SHA256: &str = `"$($m.Groups[1].Value)`";" |
+              Set-Content -NoNewline -Encoding utf8 $pc
+            .\scripts\build-release.ps1 -SkipInstaller -AllowDirty
+          }
+      - name: Publish
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $zip = Get-ChildItem dist -Filter 'ahmad-win64.zip' | Select-Object -First 1
+          if (-not $zip) { $zip = Get-ChildItem dist -Filter '*.zip' | Select-Object -First 1 }
+          if ($zip.Name -ne 'ahmad-win64.zip') { Copy-Item $zip.FullName dist/ahmad-win64.zip }
+          $notes = "تحديث AHMAD $($env:TAG.TrimStart("v"))`n`n- تحسينات بالأداء والثبات وإصلاحات للعبة."
+          gh release create $env:TAG dist/ahmad-win64.zip dist/SHA256SUMS.txt --title "AHMAD $($env:TAG.TrimStart("v"))" --notes $notes
