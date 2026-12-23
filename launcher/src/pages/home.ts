@@ -1,117 +1,110 @@
 import heroUrl from '../assets/ahmad-hero.jpg'
 import { activeConsoleProfile, graphicsPresets, matchesPreset } from '../graphics-presets'
-import { compactGpuName, isNvidiaGpu, settingValue, tx } from '../render'
+import { isNvidiaGpu, settingValue, tx } from '../render'
 import { state } from '../state'
 import { esc } from '../ui'
 import type { Page } from '../views'
 
-const presetNotes: Record<string, string> = {
-  'max-fps': 'Highest frame rate',
-  performance: 'Smooth and sharp',
-  balanced: 'DLSS Quality · 4K',
-  quality: 'Maximum detail · 4K',
+// "Loading screen" home: the player's photo in a crimson duotone crossed by Vice City sunset
+// stripes, the name set huge in Kufi, a slanted play plate, quality as one dial, and a gauge strip.
+
+const presetNames: Record<string, string> = {
+  'max-fps': 'Fast',
+  performance: 'Smooth',
+  balanced: 'High',
+  quality: 'Maximum',
 }
 
-function chip(label: string, strong = false): string {
-  return `<span class="home-chip${strong ? ' strong' : ''}">${esc(label)}</span>`
+function summary(): string {
+  const parts: string[] = []
+  const mode = settingValue('upscaler_mode')
+  parts.push(mode === 'native' || mode === 'dlaa' ? tx('Native 4K') : tx('4K with DLSS'))
+  if (activeConsoleProfile() === 'ps5-pro') parts.push(tx('PS5 Pro quality'))
+  if (settingValue('neural_rendering') === 'on') parts.push('DLSS 5')
+  return tx('Ready on {0}.', parts.join(tx(', ')))
 }
 
-function vramCard(): string {
-  const bytes = state.hardware?.vramBytes ?? 0
-  const total = bytes > 0 ? bytes / 2 ** 30 : 0
-  const totalText = total ? `${total.toFixed(1)} GB` : '—'
-  return `<div class="home-stat">
-    <span class="home-stat-row"><b>${tx('Video memory')}</b><span>${totalText}</span></span>
-    <span class="home-bar"><span style="width:${total ? 78 : 0}%"></span></span>
+function qualityDial(): string {
+  const presets = graphicsPresets()
+  const current = presets.find(matchesPreset)
+  const pending = state.hardwarePending || !state.settingsLoaded
+  const index = current ? presets.indexOf(current) : -1
+  const fill = index < 0 ? 0 : (index / Math.max(1, presets.length - 1)) * 100
+  return `<div class="dial" role="radiogroup" aria-label="${tx('Quality')}" style="--dial:${fill}%">
+    <span class="dial-track" aria-hidden="true"><span class="dial-fill"></span></span>
+    ${presets.map(item => `<button type="button" class="dial-stop" role="radio" aria-checked="${item === current}"
+      data-action="graphics-preset" data-profile="${item.id}"${pending ? ' disabled' : ''}>
+      <span class="dial-knob" aria-hidden="true"></span><span class="dial-label">${tx(presetNames[item.id] ?? item.label)}</span>
+    </button>`).join('')}
   </div>`
 }
 
-function consoleCard(): string {
+function vramGauge(): string {
+  const bytes = state.hardware?.vramBytes ?? 0
+  const total = bytes > 0 ? bytes / 2 ** 30 : 0
+  return `<div class="gauge">
+    <span class="gauge-label">${tx('Video memory')}</span>
+    <span class="gauge-value" dir="ltr">${total ? `${Math.round(total)}<small> GB</small>` : '—'}</span>
+  </div>`
+}
+
+function consoleGauge(): string {
   const current = activeConsoleProfile()
   const items: [string, string][] = [['series-s', 'Series S'], ['series-x', 'Series X'], ['ps5-pro', 'PS5 Pro']]
-  return `<div class="home-stat home-console">
-    <b>${tx('Device profile')}</b>
-    <span class="home-seg" role="radiogroup" aria-label="${tx('Console profile')}">
+  return `<div class="gauge">
+    <span class="gauge-label">${tx('Device profile')}</span>
+    <span class="gauge-seg" role="radiogroup" aria-label="${tx('Device profile')}">
       ${items.map(([id, label]) => `<button type="button" role="radio" aria-checked="${current === id}"
         data-seg-kind="launch" data-seg-key="console" data-seg-value="${id}">${label}</button>`).join('')}
     </span>
   </div>`
 }
 
-function neuralCard(): string {
+function neuralGauge(): string {
   const on = settingValue('neural_rendering') === 'on'
-  const usable = isNvidiaGpu()
-  return `<div class="home-stat home-toggle">
-    <span class="home-stat-col"><b>DLSS 5</b><small>${tx('Neural rendering')}</small></span>
-    <button type="button" class="home-switch" role="switch" aria-checked="${on}" aria-label="DLSS 5"${usable ? '' : ' disabled'}
-      data-seg-kind="setting" data-seg-key="neural_rendering" data-seg-value="${on ? 'off' : 'on'}"><span></span></button>
+  return `<div class="gauge">
+    <span class="gauge-label">DLSS 5</span>
+    <button type="button" class="gauge-switch" role="switch" aria-checked="${on}" aria-label="DLSS 5"${isNvidiaGpu() ? '' : ' disabled'}
+      data-seg-kind="setting" data-seg-key="neural_rendering" data-seg-value="${on ? 'off' : 'on'}">
+      <span class="gauge-switch-text">${on ? tx('On') : tx('Off')}</span><span class="gauge-switch-dot" aria-hidden="true"></span>
+    </button>
   </div>`
 }
 
-function updateCard(): string {
+function updateGauge(): string {
   const info = state.updateInfo
-  const version = state.boot?.appVersion ?? ''
-  const shortVersion = version.replace(/\.0$/, '')
-  const available = info?.updateAvailable
-  return `<div class="home-stat home-toggle">
-    <span class="home-stat-col"><b>${tx('Updates')}</b><small dir="ltr">AHMAD v${esc(shortVersion)}</small></span>
-    ${available
-      ? `<button type="button" class="home-update" popovertarget="update-menu">${tx('Update to {0}', info!.latestVersion.replace(/\.0$/, ''))}</button>`
-      : `<span class="home-ok">${tx('Up to date')} ✓</span>`}
+  const version = (state.boot?.appVersion ?? '').replace(/\.0$/, '')
+  return `<div class="gauge">
+    <span class="gauge-label">${tx('Updates')}</span>
+    ${info?.updateAvailable
+      ? `<button type="button" class="gauge-update" popovertarget="update-menu">${tx('Update to {0}', info.latestVersion.replace(/\.0$/, ''))}</button>`
+      : `<span class="gauge-value small">${tx('Up to date')} <span dir="ltr">${esc(version)}</span></span>`}
   </div>`
-}
-
-function presetCards(): string {
-  const presets = graphicsPresets()
-  const current = presets.find(matchesPreset)
-  const pending = state.hardwarePending || !state.settingsLoaded
-  return presets.map(item => `<button type="button" class="home-preset" role="radio" aria-checked="${item === current}"
-      data-action="graphics-preset" data-profile="${item.id}"${pending ? ' disabled' : ''}>
-      <span class="home-preset-top"><b>${tx(item.label)}</b>${item === current ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>' : ''}</span>
-      <small>${tx(presetNotes[item.id] ?? '')}</small>
-    </button>`).join('')
-}
-
-function chips(): string {
-  const list: string[] = []
-  if (settingValue('neural_rendering') === 'on') list.push(chip('DLSS 5', true))
-  if (activeConsoleProfile() === 'ps5-pro') list.push(chip('PS5 Pro', true))
-  const mode = settingValue('upscaler_mode')
-  if (mode === 'native' || mode === 'dlaa') list.push(chip(tx('Native 4K')))
-  const fg = settingValue('frame_generation')
-  if (fg && fg !== 'off' && fg !== 'default') list.push(chip(tx('Frame generation {0}', fg)))
-  if (settingValue('ray_reconstruction') === 'on') list.push(chip(tx('Ray reconstruction')))
-  const gpu = state.hardware?.gpu
-  if (gpu) list.push(chip(compactGpuName(gpu)))
-  return list.join('')
 }
 
 export const homePage: Page = {
   render() {
-    return `<div class="home">
-      <section class="home-hero">
-        <img class="home-photo" src="${heroUrl}" alt="">
-        <div class="home-tint" aria-hidden="true"></div>
-        <span class="home-watermark" aria-hidden="true">AHMAD</span>
-        <div class="home-copy">
-          <span class="home-kicker">${tx('GTA VI · PC edition')}</span>
-          <span class="home-latin" dir="ltr">AHMAD</span>
-          <h1 class="home-name">أحمد</h1>
-          <div class="home-chips">${chips()}</div>
-          <div class="home-actions">
-            <button type="button" class="home-play" data-action="topbar-launch">
-              <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l14-8z" fill="currentColor"/></svg>${tx('Play')}
-            </button>
-            <button type="button" class="home-secondary" data-tab="Saves">${tx('Saves')}</button>
-          </div>
+    return `<div class="poster">
+      <section class="poster-photo" aria-hidden="true">
+        <img src="${heroUrl}" alt="">
+        <span class="poster-tint"></span>
+        <span class="poster-sun"></span>
+        <span class="poster-stripes"><i></i><i></i><i></i><i></i></span>
+        <span class="poster-fade"></span>
+        <span class="poster-caption"><b dir="ltr">AHMAD</b><small>${tx('GTA VI launcher for PC, in Arabic')}</small></span>
+      </section>
+      <section class="poster-copy">
+        <h1 class="poster-name">أحمد</h1>
+        <p class="poster-summary">${esc(summary())}</p>
+        <div class="poster-actions">
+          <button type="button" class="poster-link" data-tab="Saves">${tx('Saves')}</button>
+          <button type="button" class="poster-link" data-tab="Mods">${tx('Mods')}</button>
         </div>
-      </section>
-      <section class="home-quality" aria-label="${tx('Quality preset')}">
-        <div class="home-head"><h2>${tx('Quality')}</h2><button type="button" class="link-btn" data-tab="Settings">${tx('All settings')} ←</button></div>
-        <div class="home-presets" role="radiogroup" aria-label="${tx('Quality preset')}">${presetCards()}</div>
-      </section>
-      <section class="home-status" aria-label="${tx('Status')}">
-        ${vramCard()}${consoleCard()}${neuralCard()}${updateCard()}
+        <div class="poster-quality">
+          <div class="poster-head"><h2>${tx('Quality')}</h2><button type="button" class="poster-link" data-tab="Settings">${tx('All settings')}</button></div>
+          ${qualityDial()}
+        </div>
+        <div class="gauges">${vramGauge()}${consoleGauge()}${neuralGauge()}${updateGauge()}</div>
       </section>
     </div>`
   },

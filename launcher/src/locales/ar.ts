@@ -1,4 +1,11 @@
 export default {
+  "Smooth": "متوازنة",
+  "Maximum": "القصوى",
+  "4K with DLSS": "4K ويا DLSS",
+  "PS5 Pro quality": "جودة PS5 Pro",
+  "Ready on {0}.": "اللعبة جاهزة: {0}.",
+  ", ": "، ",
+  "GTA VI launcher for PC, in Arabic": "لانشر GTA VI للكمبيوتر، بالعربي",
   "Device profile": "ملف الجهاز",
   "Video memory": "ذاكرة الكارت",
   "Neural rendering": "إضاءة عصبية · RTX 50",

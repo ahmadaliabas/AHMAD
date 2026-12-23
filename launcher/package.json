@@ -11,7 +11,10 @@
   },
   "dependencies": {
     "@fontsource/bebas-neue": "^5.3.1",
+    "@fontsource/big-shoulders-display": "^5.3.1",
     "@fontsource/cairo": "^5.3.1",
+    "@fontsource/ibm-plex-sans-arabic": "^5.3.1",
+    "@fontsource/reem-kufi": "^5.3.1",
     "@tauri-apps/api": "^2",
     "@tauri-apps/plugin-dialog": "^2"
   },
