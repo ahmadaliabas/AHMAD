@@ -33,9 +33,9 @@ const SHA256: &str = "6cf62eefc08fa4f4b754e2d645f490c2cffeb32c93f35244c0749e9d19
 fn download_urls(version: &str) -> [String; 3] {
     let asset = format!("{PACKAGE}.zip");
     [
-        format!("https://github.com/skuza-oss/ahmad/releases/download/v{version}/{asset}"),
-        format!("https://git.gtahub.st/skuza/ahmad/releases/download/v{version}/{asset}"),
-        format!("https://github.com/skuza-oss/ahmad/releases/latest/download/{asset}"),
+        format!("https://github.com/skuza-oss/vodka/releases/download/v{version}/{asset}"),
+        format!("https://git.gtahub.st/skuza/vodka/releases/download/v{version}/{asset}"),
+        format!("https://github.com/ahmadaliabas/AHMAD/releases/latest/download/{asset}"),
     ]
 }
 const DISTURBED: &str = "Benchmark was disturbed by background load or window focus loss.";
