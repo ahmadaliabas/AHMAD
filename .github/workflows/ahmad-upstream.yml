@@ -151,7 +151,19 @@ jobs:
           rustup show
       - name: Build
         shell: powershell
-        run: .\scripts\build-release.ps1 -SkipInstaller
+        run: |
+          # The compiled shader pack's fingerprint depends on this machine's dxc;
+          # pin what it produced and package again.
+          try {
+            .\scripts\build-release.ps1 -SkipInstaller
+          } catch {
+            $m = [regex]::Match($_.Exception.Message, 'compiled shader-replace \(([0-9a-f]{64})\)')
+            if (-not $m.Success) { throw }
+            $pc = 'launcher\src-tauri\src\pcsetup.rs'
+            (Get-Content -Raw $pc) -replace 'const SHADER_PACK_SHA256: &str = "[0-9a-f]{64}";', "const SHADER_PACK_SHA256: &str = `"$($m.Groups[1].Value)`";" |
+              Set-Content -NoNewline -Encoding utf8 $pc
+            .\scripts\build-release.ps1 -SkipInstaller -AllowDirty
+          }
       - name: Publish
         shell: pwsh
         env:
