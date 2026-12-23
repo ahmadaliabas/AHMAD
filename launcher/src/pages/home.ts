@@ -64,7 +64,7 @@ function savesRow(): string {
   const items: string[] = []
   const current = saves?.current
   if (current && current.slots > 0) {
-    items.push(episode(current.label || tx('Current game'), day(current.newest),
+    items.push(episode(current.label && !/^SARC\d*$/i.test(current.label) ? current.label : tx('Current game'), day(current.newest),
       `${tx('{0} saves', String(current.slots))}${current.newest ? ` · ${when(current.newest)}` : ''}`, true, 0))
   }
   for (const backup of (saves?.backups ?? []).slice(0, 5 - items.length)) {
@@ -125,6 +125,10 @@ export const homePage: Page = {
 export function syncHomePlay(main: HTMLButtonElement): void {
   const play = document.getElementById('home-play') as HTMLButtonElement | null
   if (!play) return
+  // Settings and the update check settle after the first draw; keep the facts current.
+  const shown = document.querySelector('.hero-facts')
+  const next = facts()
+  if (shown && shown.outerHTML.replace(/\s+/g, ' ') !== next.replace(/\s+/g, ' ')) shown.outerHTML = next
   play.innerHTML = main.innerHTML
   play.disabled = main.disabled
   play.title = main.title
