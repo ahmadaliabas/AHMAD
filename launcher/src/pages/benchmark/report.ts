@@ -106,7 +106,7 @@ export async function renderReport(
   ctx.scale(mark / 363, mark / 363)
   ctx.translate(-588, -545)
   const square = new Path2D('M588 630Q588 545 673 545H863Q948 545 948 630V823Q948 908 863 908H673Q588 908 588 823Z')
-  square.addPath(new Path2D('M650 860L744 598H792L886 860H838L768 654L698 860Z'))
+  square.addPath(new Path2D('M650 860L744 598H792L886 860H838L768 654L698 860ZM729 770H807L819 804H717Z'))
   ctx.fillStyle = theme.accent
   ctx.fill(square, 'evenodd')
   ctx.restore()

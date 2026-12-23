@@ -61,7 +61,7 @@ export function showPreset(id?: string): void {
 }
 
 // The logo, coarser or finer like the picture each preset gives.
-const letter = 'M650 860L744 598H792L886 860H838L768 654L698 860Z'
+const letter = 'M650 860L744 598H792L886 860H838L768 654L698 860ZM729 770H807L819 804H717Z'
 
 function drawArt(): void {
   const path = new Path2D(letter)

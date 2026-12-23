@@ -13,4 +13,4 @@
 
 }
 </style>
-<g class="mark" fill="#e50914"><mask id="h5cut" maskUnits="userSpaceOnUse" x="588" y="545" width="360" height="363"><rect x="588" y="545" width="360" height="363" fill="white"/><path fill="black" class="h5-cut" d="M650 860L744 598H792L886 860H838L768 654L698 860Z"/></mask><g class="h5-body"><path mask="url(#h5cut)" d="M588 630Q588 545 673 545H863Q948 545 948 630V823Q948 908 863 908H673Q588 908 588 823Z"/></g></g></svg>
+<g class="mark" fill="#e50914"><mask id="h5cut" maskUnits="userSpaceOnUse" x="588" y="545" width="360" height="363"><rect x="588" y="545" width="360" height="363" fill="white"/><path fill="black" class="h5-cut" d="M650 860L744 598H792L886 860H838L768 654L698 860ZM729 770H807L819 804H717Z"/></mask><g class="h5-body"><path mask="url(#h5cut)" d="M588 630Q588 545 673 545H863Q948 545 948 630V823Q948 908 863 908H673Q588 908 588 823Z"/></g></g></svg>

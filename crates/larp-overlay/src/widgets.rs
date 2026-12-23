@@ -30,11 +30,13 @@ pub fn logo(canvas: &mut Canvas, theme: &Theme, at: Point, size: f32) {
         Line(588, 630), Quad(588, 545, 673, 545), Line(863, 545), Quad(948, 545, 948, 630),
         Line(948, 823), Quad(948, 908, 863, 908), Line(673, 908), Quad(588, 908, 588, 823),
     ];
-    // AHMAD's mark: an "A" without its bar.
+    // AHMAD's mark: an "A".
     const GLYPH: &[Edge] = &[
         Line(650, 860), Line(744, 598), Line(792, 598), Line(886, 860),
         Line(838, 860), Line(768, 654), Line(698, 860),
     ];
+    // The A's crossbar, between the legs.
+    const BAR: &[Edge] = &[Line(729, 770), Line(807, 770), Line(819, 804), Line(717, 804)];
     const STEPS: usize = 8;
     if !size.is_finite() || size <= 0.0 {
         return;
@@ -43,7 +45,7 @@ pub fn logo(canvas: &mut Canvas, theme: &Theme, at: Point, size: f32) {
     let scale = size / 363.0;
     let point = |x, y| Point::new(at.x + (f32::from(x) - 586.5) * scale, at.y + (f32::from(y) - 545.0) * scale);
     let mut points = Vec::with_capacity(GLYPH.len() * STEPS);
-    for (path, colour) in [(SQUARE, theme.accent), (GLYPH, theme.on_accent)] {
+    for (path, colour) in [(SQUARE, theme.accent), (GLYPH, theme.on_accent), (BAR, theme.on_accent)] {
         points.clear();
         let mut start = at;
         for edge in path {
