@@ -12,10 +12,12 @@
 }
 
 /* ---------------------------------------------------------------- top bar */
+/* The window's minimize, maximize and close stay above the bar and the hero. */
+.app-frame > .titlebar { z-index: 20; pointer-events: none; }
+.app-frame > .titlebar .win-controls { pointer-events: auto; }
 .app-frame > header.top {
   height: 72px;
-  padding-top: 0;
-  padding-inline: 48px 150px;
+  padding: 0 156px 0 48px; /* the window buttons sit top-right in every direction */
   gap: 28px;
   background: var(--bg);
   border: 0;
@@ -181,5 +183,5 @@ header.top .nv[aria-selected='true']::after {
   .eps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .eps .ep:nth-child(n + 4) { display: none; }
   .hero-copy { width: min(520px, 58%); }
-  .app-frame > header.top { padding-inline: 28px 130px; gap: 16px; }
+  .app-frame > header.top { padding: 0 150px 0 28px; gap: 16px; }
 }
