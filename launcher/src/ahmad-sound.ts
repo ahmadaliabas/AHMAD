@@ -1,4 +1,4 @@
-// AHMAD interface sounds: a soft synthesized tick on hover and a deeper tap on click.
+// AHMAD interface sounds: a soft, calm synthesized chime when the pointer reaches a control.
 // Generated with Web Audio, so no sound files ship. Turn off with localStorage 'ahmad.sounds' = 'off'.
 
 const HOVER_TARGETS = 'button:not(:disabled), a[href], [role="radio"], [role="tab"], [role="switch"], .setting-row, .home-preset, select'
@@ -41,9 +41,9 @@ function blip(from: number, to: number, length: number, volume: number): void {
   shimmer.frequency.setValueAtTime(from * 2, now)
   shimmer.frequency.exponentialRampToValueAtTime(to * 2, now + length)
   filter.type = 'lowpass'
-  filter.frequency.value = 5200
+  filter.frequency.value = 3200
   gain.gain.setValueAtTime(0.0001, now)
-  gain.gain.exponentialRampToValueAtTime(volume, now + 0.006)
+  gain.gain.exponentialRampToValueAtTime(volume, now + 0.014)
   gain.gain.exponentialRampToValueAtTime(0.0001, now + length)
   const shimmerGain = ac.createGain()
   shimmerGain.gain.value = 0.18
@@ -65,7 +65,7 @@ export function installInterfaceSounds(): void {
     const now = performance.now()
     if (now - lastAt < 55) return
     lastAt = now
-    blip(1760, 1320, 0.045, 0.035)
+    blip(1046, 880, 0.11, 0.022)
   }, { passive: true })
   document.addEventListener('pointerout', event => {
     const target = (event.target as Element | null)?.closest(HOVER_TARGETS) ?? null
@@ -74,7 +74,5 @@ export function installInterfaceSounds(): void {
   // Browsers start audio only after a gesture: the first click unlocks it.
   document.addEventListener('pointerdown', event => {
     audio()
-    if (!enabled()) return
-    if ((event.target as Element | null)?.closest(HOVER_TARGETS)) blip(880, 520, 0.07, 0.06)
   }, { passive: true })
 }
