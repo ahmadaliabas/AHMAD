@@ -25,6 +25,7 @@ KEEP_TEXT = [
     'skuza-oss/vodka-runtimes',
     'skuza-oss/vodka/releases',
     'git.gtahub.st/skuza/vodka',
+    'lucia.st/git/skuza/vodka',
     'git.vodka.build',
     'download.vodka.build',
 ]
