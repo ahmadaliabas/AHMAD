@@ -49,6 +49,27 @@ pub(crate) fn closing_key(vk: u8, closing: u32) -> bool {
 static FORCE_ON_FOOT_MODE: AtomicBool = AtomicBool::new(false);
 /// `F6` toggles manual cursor unlock so the player can free the mouse anytime.
 static USER_UNLOCKED: AtomicBool = AtomicBool::new(false);
+
+/// AHMAD: the F6 choice survives restarts. `mouse-free.flag` beside the
+/// runtime means the game never takes the mouse (for controller players).
+fn mouse_free_flag() -> Option<std::path::PathBuf> {
+    Some(std::env::current_exe().ok()?.parent()?.join("mouse-free.flag"))
+}
+
+fn load_mouse_free_once() {
+    static LOADED: std::sync::Once = std::sync::Once::new();
+    LOADED.call_once(|| {
+        if mouse_free_flag().is_some_and(|p| p.is_file()) {
+            USER_UNLOCKED.store(true, std::sync::atomic::Ordering::SeqCst);
+            tracing::info!("mouse and keyboard: mouse stays free (mouse-free.flag)");
+        }
+    });
+}
+
+fn save_mouse_free(free: bool) {
+    let Some(path) = mouse_free_flag() else { return };
+    let _ = if free { std::fs::write(&path, b"1").map(|_| ()) } else { std::fs::remove_file(&path) };
+}
 /// True while F10 is listening for a new binding.
 static REBIND_CAPTURING: AtomicBool = AtomicBool::new(false);
 /// Captures a Mouse1..Mouse5 click (VK 1, 2, 4, 5, 6) during `REBIND_CAPTURING`.
@@ -3132,6 +3153,7 @@ impl Sample {
 /// The pad mouse and keyboard make now, `keys` the keyboard's held keys as
 /// the poll has them; `None` while off.
 pub(super) fn sample(keys: &[KeyState], taps: &mut Taps) -> Option<Sample> {
+    load_mouse_free_once();
     let b = load_bindings()?;
     let b = b.as_ref();
     let mut m = mouse();
@@ -3948,6 +3970,7 @@ pub(crate) fn window_message(hwnd: *mut std::ffi::c_void, message: u32, wparam: 
                     }
                     0x75 /* VK_F6 */ => {
                         let unlocked = !USER_UNLOCKED.fetch_xor(true, std::sync::atomic::Ordering::SeqCst);
+                        save_mouse_free(unlocked);
                         if unlocked {
                             crate::mouselook::set_captured(hwnd, false);
                             // Show the arrow immediately without waiting for the next WM_SETCURSOR.
