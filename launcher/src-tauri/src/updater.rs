@@ -152,6 +152,10 @@ impl Ord for SemVer {
 /// alphanumeric ones, alphanumeric identifiers compare in ASCII order, and
 /// when one list is a prefix of the other the shorter list sorts first
 /// (`alpha < alpha.1`).
+pub(crate) fn compare_versions(current: &str, latest: &str) -> Option<Ordering> {
+    Some(parse_semver(current)?.cmp(&parse_semver(latest)?))
+}
+
 fn compare_prerelease(a: &str, b: &str) -> Ordering {
     let mut left = a.split('.');
     let mut right = b.split('.');
