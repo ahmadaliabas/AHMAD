@@ -173,7 +173,7 @@ export default {
   "Renders below your display resolution and rebuilds a sharp image from it. Auto picks the best method for your GPU. TAAU is the game’s own upscaler.": "Calcule l’image à une résolution plus basse puis la met à l’échelle.",
   "Lower modes render fewer pixels for higher frame rates. DLAA renders at full resolution for the sharpest image.": "Choisissez « Qualité » pour les détails, « Performances » pour la fluidité ou DLAA pour la résolution native.",
   "Raise for crisper detail. Too high adds bright halos around edges.": "Règle la netteté des contours après la mise à l’échelle.",
-  "Replaces the game’s denoisers with an AI model, giving cleaner and more stable ray-traced reflections and shadows.": "L’IA réduit le bruit des reflets et des ombres en ray tracing.",
+  "Replaces the game’s denoisers with an AI model, giving cleaner and more stable ray-traced reflections and shadows. The heaviest single setting: turning it off gave about 20% more FPS in our test (RTX 5070 Ti, 4K).": "L’IA réduit le bruit des reflets et des ombres en ray tracing.",
   "Inserts generated frames between rendered ones for smoother motion. It adds some input latency, so turn it on only when the game already runs at 40 FPS or more.": "Ajoute des images intermédiaires pour fluidifier les mouvements.",
   "Which technology generates the frames. DLSS needs an RTX GPU. FSR and XeSS run on most GPUs.": "Le DLSS nécessite une carte RTX. Le FSR fonctionne sur la plupart des cartes graphiques.",
   "On RTX 20/30, switching to DLSS Frame Generation later requires a game restart to load the unlocker.": "Sur RTX 20/30, passer plus tard à la génération d’images DLSS nécessite de redémarrer le jeu pour charger le déverrouilleur.",

@@ -172,7 +172,7 @@ export default {
   "The console version the game’s graphics start from. Series X adds detail over Series S.": "Series S daha az VRAM kullanır. Series X ayrıntıları artırır. PS5 Pro en yüksek kaliteyi sunar (en az 12 GB VRAM).",
   "Lower modes render fewer pixels for higher frame rates. DLAA renders at full resolution for the sharpest image.": "Ayrıntı için Kalite, hız için Performans, doğal çözünürlük için DLAA seçin.",
   "Raise for crisper detail. Too high adds bright halos around edges.": "Çözünürlük yükseltildikten sonra kenar keskinliğini ayarlar.",
-  "Replaces the game’s denoisers with an AI model, giving cleaner and more stable ray-traced reflections and shadows.": "Işın izlemeli yansıma ve gölgelerdeki paraziti yapay zekâyla azaltır.",
+  "Replaces the game’s denoisers with an AI model, giving cleaner and more stable ray-traced reflections and shadows. The heaviest single setting: turning it off gave about 20% more FPS in our test (RTX 5070 Ti, 4K).": "Işın izlemeli yansıma ve gölgelerdeki paraziti yapay zekâyla azaltır.",
   "Inserts generated frames between rendered ones for smoother motion. It adds some input latency, so turn it on only when the game already runs at 40 FPS or more.": "Daha akıcı hareket için ek kareler oluşturur.",
   "Which technology generates the frames. DLSS needs an RTX GPU. FSR and XeSS run on most GPUs.": "DLSS için RTX kart gerekir. FSR çoğu ekran kartında çalışır.",
   "On RTX 20/30, switching to DLSS Frame Generation later requires a game restart to load the unlocker.": "RTX 20/30 kartlarda daha sonra DLSS Kare Oluşturmaya geçerseniz kilit açıcıyı yüklemek için oyunu yeniden başlatmanız gerekir.",

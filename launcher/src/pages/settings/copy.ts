@@ -37,8 +37,8 @@ export const settingCopy: Record<string, SettingCopy> = {
   ray_reconstruction: {
     label: 'Ray Reconstruction',
     description:
-      'Replaces the game’s denoisers with an AI model, giving cleaner and more stable ray-traced reflections and shadows.',
-    impact: { GPU: 2, VRAM: 2 },
+      'Replaces the game’s denoisers with an AI model, giving cleaner and more stable ray-traced reflections and shadows. The heaviest single setting: turning it off gave about 20% more FPS in our test (RTX 5070 Ti, 4K).',
+    impact: { GPU: 3, VRAM: 2 },
     tag: 'Beta',
   },
   raw_reflections: {

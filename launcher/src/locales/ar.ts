@@ -204,7 +204,7 @@ export default {
   "The console version the game’s graphics start from. Series X adds detail over Series S.": "يوفّر Series S ذاكرة VRAM ويزيد Series X التفاصيل. يمنحك PS5 Pro أعلى جودة (12 غيغابايت VRAM على الأقل).",
   "Lower modes render fewer pixels for higher frame rates. DLAA renders at full resolution for the sharpest image.": "اختر «الجودة» لمزيد من التفاصيل، أو «الأداء» لسرعة أكبر، أو DLAA للدقة الأصلية.",
   "Raise for crisper detail. Too high adds bright halos around edges.": "يضبط حدة الحواف بعد رفع الدقة.",
-  "Replaces the game’s denoisers with an AI model, giving cleaner and more stable ray-traced reflections and shadows.": "يخفّف الذكاء الاصطناعي التشويش في الانعكاسات والظلال الناتجة عن تتبّع الأشعة.",
+  "Replaces the game’s denoisers with an AI model, giving cleaner and more stable ray-traced reflections and shadows. The heaviest single setting: turning it off gave about 20% more FPS in our test (RTX 5070 Ti, 4K).": "يخفّف الذكاء الاصطناعي التشويش في الانعكاسات والظلال الناتجة عن تتبّع الأشعة. هذا أثقل خيار لوحده: إطفاؤه زاد الفريمات تقريبًا 20% بتجربتنا (RTX 5070 Ti، دقة 4K).",
   "Inserts generated frames between rendered ones for smoother motion. It adds some input latency, so turn it on only when the game already runs at 40 FPS or more.": "يضيف إطارات لحركة أكثر سلاسة.",
   "Which technology generates the frames. DLSS needs an RTX GPU. FSR and XeSS run on most GPUs.": "يتطلب DLSS بطاقة RTX. تعمل تقنية FSR على معظم بطاقات الرسومات.",
   "On RTX 20/30, switching to DLSS Frame Generation later requires a game restart to load the unlocker.": "على بطاقات RTX 20/30، يتطلب التبديل لاحقًا إلى توليد الإطارات عبر DLSS إعادة تشغيل اللعبة لتحميل أداة إلغاء القفل.",

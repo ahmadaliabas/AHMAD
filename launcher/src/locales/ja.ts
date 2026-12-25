@@ -173,7 +173,7 @@ export default {
   "The console version the game’s graphics start from. Series X adds detail over Series S.": "Series S は VRAM を節約。Series X は細部まで描画。PS5 Pro は最高画質（VRAM 12 GB 以上）。",
   "Lower modes render fewer pixels for higher frame rates. DLAA renders at full resolution for the sharpest image.": "細部重視なら「品質」、速度重視なら「パフォーマンス」、ネイティブ解像度なら DLAA を選んでください。",
   "Raise for crisper detail. Too high adds bright halos around edges.": "アップスケーリング後の輪郭のシャープさを調整します。",
-  "Replaces the game’s denoisers with an AI model, giving cleaner and more stable ray-traced reflections and shadows.": "レイトレーシングによる反射や影のノイズを AI で減らします。",
+  "Replaces the game’s denoisers with an AI model, giving cleaner and more stable ray-traced reflections and shadows. The heaviest single setting: turning it off gave about 20% more FPS in our test (RTX 5070 Ti, 4K).": "レイトレーシングによる反射や影のノイズを AI で減らします。",
   "Inserts generated frames between rendered ones for smoother motion. It adds some input latency, so turn it on only when the game already runs at 40 FPS or more.": "フレームを追加して動きを滑らかにします。",
   "Which technology generates the frames. DLSS needs an RTX GPU. FSR and XeSS run on most GPUs.": "DLSS には RTX カードが必要です。FSR はほとんどの GPU で動作します。",
   "On RTX 20/30, switching to DLSS Frame Generation later requires a game restart to load the unlocker.": "RTX 20/30 で後から DLSS フレーム生成に切り替える場合は、ロック解除ツールを読み込むためにゲームの再起動が必要です。",

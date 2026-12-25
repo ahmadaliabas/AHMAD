@@ -58,7 +58,10 @@ jobs:
           $zip = Get-ChildItem dist -Filter 'ahmad-win64.zip' | Select-Object -First 1
           if (-not $zip) { $zip = Get-ChildItem dist -Filter '*.zip' | Select-Object -First 1 }
           if ($zip.Name -ne 'ahmad-win64.zip') { Copy-Item $zip.FullName dist/ahmad-win64.zip }
-          $notes = "تحديث AHMAD $($env:TAG.TrimStart("v"))`n`n- تحسينات بالأداء والثبات وإصلاحات للعبة."
+          $ver = $env:TAG.TrimStart("v")
+          $log = Get-Content -Raw -Encoding utf8 CHANGELOG.md
+          $m = [regex]::Match($log, "(?ms)^## " + [regex]::Escape($ver) + "\b.*?(?=^## |\z)")
+          $notes = if ($m.Success) { $m.Value.Trim() } else { "تحديث AHMAD $ver" }
           gh release view $env:TAG *> $null
           if ($LASTEXITCODE -eq 0) {
             gh release upload $env:TAG dist/ahmad-win64.zip dist/AHMAD-Setup.exe dist/SHA256SUMS.txt --clobber

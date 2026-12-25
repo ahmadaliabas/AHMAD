@@ -172,7 +172,7 @@ export default {
   "The console version the game’s graphics start from. Series X adds detail over Series S.": "Series S ahorra VRAM. Series X añade detalle. PS5 Pro ofrece la máxima calidad (12 GB de VRAM o más).",
   "Lower modes render fewer pixels for higher frame rates. DLAA renders at full resolution for the sharpest image.": "Elige Calidad para ver más detalles, Rendimiento para ganar velocidad o DLAA para usar la resolución nativa.",
   "Raise for crisper detail. Too high adds bright halos around edges.": "Ajusta la nitidez de los bordes tras el reescalado.",
-  "Replaces the game’s denoisers with an AI model, giving cleaner and more stable ray-traced reflections and shadows.": "La IA reduce el ruido en reflejos y sombras con trazado de rayos.",
+  "Replaces the game’s denoisers with an AI model, giving cleaner and more stable ray-traced reflections and shadows. The heaviest single setting: turning it off gave about 20% more FPS in our test (RTX 5070 Ti, 4K).": "La IA reduce el ruido en reflejos y sombras con trazado de rayos.",
   "Inserts generated frames between rendered ones for smoother motion. It adds some input latency, so turn it on only when the game already runs at 40 FPS or more.": "Añade fotogramas para que el movimiento sea más fluido.",
   "Which technology generates the frames. DLSS needs an RTX GPU. FSR and XeSS run on most GPUs.": "DLSS requiere una tarjeta RTX. FSR funciona en la mayoría de las GPU.",
   "On RTX 20/30, switching to DLSS Frame Generation later requires a game restart to load the unlocker.": "En RTX 20/30, si cambias después a la generación de fotogramas DLSS, tendrás que reiniciar el juego para cargar el desbloqueador.",

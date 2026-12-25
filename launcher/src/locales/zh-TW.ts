@@ -173,7 +173,7 @@ export default {
   "Renders below your display resolution and rebuilds a sharp image from it. Auto picks the best method for your GPU. TAAU is the game’s own upscaler.": "以較低解析度渲染，再放大畫面。",
   "Lower modes render fewer pixels for higher frame rates. DLAA renders at full resolution for the sharpest image.": "想保留細節選「畫質」，追求流暢選「效能」，使用原生解析度選 DLAA。",
   "Raise for crisper detail. Too high adds bright halos around edges.": "調整放大後畫面邊緣的銳利程度。",
-  "Replaces the game’s denoisers with an AI model, giving cleaner and more stable ray-traced reflections and shadows.": "使用 AI 減少光線追蹤反射和陰影中的雜訊。",
+  "Replaces the game’s denoisers with an AI model, giving cleaner and more stable ray-traced reflections and shadows. The heaviest single setting: turning it off gave about 20% more FPS in our test (RTX 5070 Ti, 4K).": "使用 AI 減少光線追蹤反射和陰影中的雜訊。",
   "Inserts generated frames between rendered ones for smoother motion. It adds some input latency, so turn it on only when the game already runs at 40 FPS or more.": "插入額外影格，讓畫面更流暢。",
   "Which technology generates the frames. DLSS needs an RTX GPU. FSR and XeSS run on most GPUs.": "DLSS 需要 RTX 顯示卡。大多數顯示卡都能使用 FSR。",
   "On RTX 20/30, switching to DLSS Frame Generation later requires a game restart to load the unlocker.": "在 RTX 20/30 上，若稍後切換至 DLSS 畫格生成，需重新啟動遊戲才能載入解鎖工具。",
