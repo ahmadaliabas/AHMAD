@@ -1079,7 +1079,8 @@ fn fps_log(presented: u64, seconds: f32) {
     if let (Some(m), true) = (file, seconds > 0.0) {
         let mut g = m.lock().unwrap_or_else(|e| e.into_inner());
         let t = g.1.elapsed().as_secs_f32();
-        let _ = writeln!(g.0, "{t:.1},{:.2}", presented as f32 / seconds);
+        let busy = super::perf::gpu_busy().unwrap_or(-1.0);
+        let _ = writeln!(g.0, "{t:.1},{:.2},{busy:.0}", presented as f32 / seconds);
     }
 }
 
