@@ -1061,6 +1061,28 @@ fn lighting_check_waits_for_play_and_never_repeats() {
     assert!(!healthy.step(now, true, || panic!("already checked"), unexpected));
 }
 
+/// AHMAD: `fps-log.flag` beside the game's exe (or `LARP_FPS_LOG=1`) appends one line a tick
+/// to `fps-log.csv` there: seconds since start and frames the title presented a second. Used to
+/// measure a change at the same spot; off and free when neither is set.
+fn fps_log(presented: u64, seconds: f32) {
+    use std::io::Write;
+    static FILE: std::sync::OnceLock<Option<std::sync::Mutex<(std::fs::File, Instant)>>> = std::sync::OnceLock::new();
+    let file = FILE.get_or_init(|| {
+        let dir = std::env::current_exe().ok()?.parent()?.to_path_buf();
+        let on = std::env::var("LARP_FPS_LOG").is_ok_and(|v| v.trim() == "1") || dir.join("fps-log.flag").is_file();
+        if !on {
+            return None;
+        }
+        let f = std::fs::OpenOptions::new().create(true).append(true).open(dir.join("fps-log.csv")).ok()?;
+        Some(std::sync::Mutex::new((f, Instant::now())))
+    });
+    if let (Some(m), true) = (file, seconds > 0.0) {
+        let mut g = m.lock().unwrap_or_else(|e| e.into_inner());
+        let t = g.1.elapsed().as_secs_f32();
+        let _ = writeln!(g.0, "{t:.1},{:.2}", presented as f32 / seconds);
+    }
+}
+
 fn run() {
     let mut lighting = LightingCheck::default();
     let mut last = (Instant::now(), FRAMES.load(Ordering::Relaxed));
@@ -1072,6 +1094,7 @@ fn run() {
         let presented = frames.saturating_sub(last.1);
         let seconds = now.duration_since(last.0).as_secs_f32();
         last = (now, frames);
+        fps_log(presented, seconds);
         let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             if presented == 0 {
                 // Nothing presented: nothing to draw on, nothing queried.
